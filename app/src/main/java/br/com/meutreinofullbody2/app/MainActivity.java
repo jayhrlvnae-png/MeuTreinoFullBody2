@@ -1,6 +1,8 @@
 package br.com.meutreinofullbody2.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.webkit.WebChromeClient;
@@ -32,6 +34,21 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                String host = uri.getHost();
+                if (!request.isForMainFrame() || !"https".equals(uri.getScheme()) ||
+                    !("www.youtube.com".equals(host) || "youtube.com".equals(host) ||
+                    "youtu.be".equals(host))) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    return true;
+                } catch (ActivityNotFoundException error) {
+                    return false;
+                }
+            }
+
+            @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (!"https".equals(uri.getScheme()) ||
@@ -45,6 +62,7 @@ public final class MainActivity extends Activity {
                         asset.endsWith(".js") ? "text/javascript" :
                         asset.endsWith(".css") ? "text/css" :
                         asset.endsWith(".jpg") ? "image/jpeg" :
+                        asset.endsWith(".webp") ? "image/webp" :
                         asset.endsWith(".gif") ? "image/gif" :
                         asset.endsWith(".svg") ? "image/svg+xml" : "text/plain";
                     return new WebResourceResponse(mime, "UTF-8", getAssets().open(asset));

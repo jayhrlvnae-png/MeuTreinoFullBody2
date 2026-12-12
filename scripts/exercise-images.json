@@ -59,9 +59,89 @@
     "Abdominal na polia alta": [
       "Cable_Crunch/0.jpg",
       "Cable_Crunch/1.jpg"
+    ],
+    "Remada sentada na polia": [
+      "Seated_Cable_Rows/0.jpg",
+      "Seated_Cable_Rows/1.jpg"
+    ],
+    "Encolhimento bilateral na polia": [
+      "Cable_Shrugs/0.jpg",
+      "Cable_Shrugs/1.jpg"
+    ],
+    "Flexão de punhos com apoio": [
+      "Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
+      "Seated_Dumbbell_Palms-Up_Wrist_Curl/1.jpg"
+    ],
+    "Extensão de punhos com apoio": [
+      "Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
+      "Seated_Dumbbell_Palms-Down_Wrist_Curl/1.jpg"
+    ],
+    "Crucifixo na polia de cima para baixo": [
+      "Cable_Crossover/0.jpg",
+      "Cable_Crossover/1.jpg"
+    ],
+    "Crucifixo na polia de baixo para cima": [
+      "Low_Cable_Crossover/0.jpg",
+      "Low_Cable_Crossover/1.jpg"
+    ],
+    "Rosca martelo bilateral com corda": [
+      "Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
+      "Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"
+    ],
+    "Rosca inclinada bilateral": [
+      "Incline_Dumbbell_Curl/0.jpg",
+      "Incline_Dumbbell_Curl/1.jpg"
+    ],
+    "Rosca Scott bilateral": [
+      "Machine_Preacher_Curls/0.jpg",
+      "Machine_Preacher_Curls/1.jpg"
+    ],
+    "Crucifixo inverso na máquina": [
+      "Reverse_Machine_Flyes/0.jpg",
+      "Reverse_Machine_Flyes/1.jpg"
+    ],
+    "Flexora sentada bilateral": [
+      "Seated_Leg_Curl/0.jpg",
+      "Seated_Leg_Curl/1.jpg"
+    ],
+    "Puxada frontal com pegada neutra": [
+      "V-Bar_Pulldown/0.jpg",
+      "V-Bar_Pulldown/1.jpg"
+    ],
+    "Voador de peito na máquina": [
+      "Butterfly/0.jpg",
+      "Butterfly/1.jpg"
+    ],
+    "Cadeira abdutora": [
+      "Thigh_Abductor/0.jpg",
+      "Thigh_Abductor/1.jpg"
+    ],
+    "Desenvolvimento de ombros na máquina": [
+      "Machine_Shoulder_Military_Press/0.jpg",
+      "Machine_Shoulder_Military_Press/1.jpg"
+    ],
+    "Rosca bíceps na polia com apoio": [
+      "Cable_Preacher_Curl/0.jpg",
+      "Cable_Preacher_Curl/1.jpg"
     ]
   },
   "files": [
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Butterfly/0.jpg",
+      "Butterfly/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Butterfly/1.jpg",
+      "Butterfly/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Crossover/0.jpg",
+      "Cable_Crossover/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Crossover/1.jpg",
+      "Cable_Crossover/1.jpg"
+    ],
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Crunch/0.jpg",
       "Cable_Crunch/0.jpg"
@@ -71,12 +151,44 @@
       "Cable_Crunch/1.jpg"
     ],
     [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
+      "Cable_Hammer_Curls_-_Rope_Attachment/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Hammer_Curls_-_Rope_Attachment/1.jpg",
+      "Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Preacher_Curl/0.jpg",
+      "Cable_Preacher_Curl/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Preacher_Curl/1.jpg",
+      "Cable_Preacher_Curl/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Shrugs/0.jpg",
+      "Cable_Shrugs/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Cable_Shrugs/1.jpg",
+      "Cable_Shrugs/1.jpg"
+    ],
+    [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Face_Pull/0.jpg",
       "Face_Pull/0.jpg"
     ],
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Face_Pull/1.jpg",
       "Face_Pull/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Curl/0.jpg",
+      "Incline_Dumbbell_Curl/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Incline_Dumbbell_Curl/1.jpg",
+      "Incline_Dumbbell_Curl/1.jpg"
     ],
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Leg_Extensions/0.jpg",
@@ -111,6 +223,14 @@
       "Leverage_Iso_Row/1.jpg"
     ],
     [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Low_Cable_Crossover/0.jpg",
+      "Low_Cable_Crossover/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Low_Cable_Crossover/1.jpg",
+      "Low_Cable_Crossover/1.jpg"
+    ],
+    [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Lying_Leg_Curls/0.jpg",
       "Lying_Leg_Curls/0.jpg"
     ],
@@ -127,6 +247,62 @@
       "Machine_Bench_Press/1.jpg"
     ],
     [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Machine_Preacher_Curls/0.jpg",
+      "Machine_Preacher_Curls/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Machine_Preacher_Curls/1.jpg",
+      "Machine_Preacher_Curls/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Machine_Shoulder_Military_Press/0.jpg",
+      "Machine_Shoulder_Military_Press/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Machine_Shoulder_Military_Press/1.jpg",
+      "Machine_Shoulder_Military_Press/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Machine_Flyes/0.jpg",
+      "Reverse_Machine_Flyes/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Reverse_Machine_Flyes/1.jpg",
+      "Reverse_Machine_Flyes/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Cable_Rows/0.jpg",
+      "Seated_Cable_Rows/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Cable_Rows/1.jpg",
+      "Seated_Cable_Rows/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
+      "Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/1.jpg",
+      "Seated_Dumbbell_Palms-Down_Wrist_Curl/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
+      "Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/1.jpg",
+      "Seated_Dumbbell_Palms-Up_Wrist_Curl/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Leg_Curl/0.jpg",
+      "Seated_Leg_Curl/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Seated_Leg_Curl/1.jpg",
+      "Seated_Leg_Curl/1.jpg"
+    ],
+    [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Standing_Biceps_Cable_Curl/0.jpg",
       "Standing_Biceps_Cable_Curl/0.jpg"
     ],
@@ -141,6 +317,14 @@
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Straight-Arm_Pulldown/1.jpg",
       "Straight-Arm_Pulldown/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Thigh_Abductor/0.jpg",
+      "Thigh_Abductor/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Thigh_Abductor/1.jpg",
+      "Thigh_Abductor/1.jpg"
     ],
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Thigh_Adductor/0.jpg",
@@ -165,6 +349,14 @@
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Triceps_Pushdown/1.jpg",
       "Triceps_Pushdown/1.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/V-Bar_Pulldown/0.jpg",
+      "V-Bar_Pulldown/0.jpg"
+    ],
+    [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/V-Bar_Pulldown/1.jpg",
+      "V-Bar_Pulldown/1.jpg"
     ],
     [
       "https://raw.githubusercontent.com/yuhonas/free-exercise-db/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/Walking_Treadmill/0.jpg",

@@ -1,13 +1,330 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b121a"><title>Meu Treino Full Body 2</title><style>
-:root{font-family:system-ui,-apple-system,sans-serif;color:#e9f4fa;background:#081019}*{box-sizing:border-box}body{margin:0;max-width:850px;margin-inline:auto;padding:16px 16px 95px}h1{font-size:1.35rem;color:#d7ff4a}h2{font-size:1.12rem}small,.muted{color:#a6b9c7}button,input,textarea,select{font:inherit}button{background:#172737;border:1px solid #365064;color:#e9f4fa;border-radius:12px;padding:12px;cursor:pointer}button.active,.primary{background:#d5ff42;color:#152018;border-color:#d5ff42;font-weight:700}button:disabled{opacity:.4}.card{background:#101e2b;border:1px solid #273d4d;border-radius:17px;padding:15px;margin:12px 0}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1}.days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.days button{padding:10px 2px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#081019;border-top:1px solid #29404f;display:flex;justify-content:center;padding:9px;z-index:4}.tabs button{border:0;min-width:65px;padding:11px 6px}input,textarea,select{width:100%;padding:11px;background:#0b1721;color:white;border:1px solid #415565;border-radius:10px}label{display:block;margin:9px 0 5px}textarea{min-height:90px}summary{cursor:pointer;font-weight:700}svg.diagram{width:100%;max-height:150px;background:#182937;border-radius:10px}p{line-height:1.45}.tiny{font-size:.82rem}#clock{font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;color:#d5ff42} .hidden{display:none!important}.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.sets label{border:1px solid #415565;border-radius:10px;padding:10px 6px;text-align:center;margin:0}.sets input{width:auto;vertical-align:middle;margin-right:3px}.progress{height:8px;background:#29404f;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#d5ff42}.note{font-size:.8rem;line-height:1.5;color:#b9c7d4}</style><link rel="stylesheet" href="workout.css"></head><body>
-<header><h1>MEU TREINO FULL BODY 2</h1><small>Offline • Treinos de segunda a sexta</small></header><div id="app"></div><nav class="tabs" id="tabs"></nav><dialog id="exercisePicker" aria-labelledby="picker-title"><div class="picker-head"><div><h2 id="picker-title">Trocar exercício</h2><small id="picker-group"></small></div><button type="button" aria-label="Fechar opções" onclick="document.getElementById('exercisePicker').close()">×</button></div><p class="tiny muted picker-note">Escolha uma alternativa bilateral para o mesmo músculo principal. Movimentos equivalentes já usados neste dia ficam fora da lista. A troca conserva o músculo principal; confira a nova ênfase e a sobreposição.</p><div id="picker-options"></div><p id="picker-empty" class="tiny muted picker-note" hidden>Não há outra alternativa bilateral para esse músculo sem repetir o movimento neste dia, nos aparelhos confirmados.</p></dialog><script src="exercise-images.js"></script><script src="workout-timers.js"></script><script src="progression.js"></script><script>
-const key='meutreinofullbody2_v1', old=JSON.parse(localStorage.getItem(key)||'{}');let db={cycle:1,start:today(),logs:[],diary:[],cardio:[],measurements:[],swaps:{},entries:{},completed:{},...old};function save(){localStorage.setItem(key,JSON.stringify(db))}function today(){const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)}const expandedExercises = new Set();let tab='treino',day=Math.min(4,(new Date().getDay()+6)%7);let timer=null,seconds=0,running=false,lastTick=0;
-const legacyLayout = [{"title": "A — Peito, costas e braços", "items": [["Supino reto na máquina", "Peito", 3, "8–12", 90, "supino", "supino-reto-maquina"], ["Remada sentada", "Costas", 3, "10–12", 90, "remada"], ["Agachamento na V-Squat (de frente)", "Quadríceps", 3, "10–12", 90, "agachamento", "maquina-ombros"], ["Crucifixo na máquina", "Peito", 3, "10–12", 60, "crucifixo"], ["Rosca alternada", "Bíceps", 3, "10–12", 60, "rosca"], ["Prancha", "Abdômen", 3, "20–30 s", 60, "prancha"], ["Cadeira extensora", "Quadríceps", 3, "12", 75, "agachamento"], ["Esteira ou caminhada", "Condicionamento", 1, "10 min", 30, "caminhada", "cardio-diario"], ["Crucifixo inverso com halteres", "Ombros e costas", 3, "8–12", 75, "inverso", "crucifixo-inverso"], ["Abdominal oblíquo no solo", "Abdômen", 3, "8 cada lado", 60, "abdominal", "abdominal-obliquo"]]}, {"title": "B — Ombros, posterior e panturrilha", "items": [["Desenvolvimento sentado", "Ombros", 3, "8–12", 90, "desenvolvimento"], ["Puxada frontal", "Costas", 3, "10–12", 90, "puxada"], ["Mesa flexora", "Posterior da coxa", 3, "10–12", 75, "flexora"], ["Panturrilha no leg press", "Panturrilha", 3, "12–15", 60, "panturrilha", "panturrilha-leg-press"], ["Tríceps na polia", "Tríceps", 3, "10–12", 60, "triceps"], ["Abdominal curto", "Abdômen", 3, "12–15", 60, "abdominal"], ["Elevação lateral", "Ombros", 3, "12", 60, "lateral"], ["Supino no chão com halteres", "Peito", 3, "8–12", 75, "supino", "supino-chao"], ["Esteira ou caminhada", "Condicionamento", 1, "10 min", 30, "caminhada", "cardio-diario"], ["Sentar e levantar do banco", "Pernas", 3, "8–12", 75, "banco", "sentar-levantar"]]}, {"title": "C — Recuperação e técnica", "items": [["Esteira ou caminhada", "Condicionamento", 1, "10–15 min", 30, "caminhada"], ["Face pull na polia", "Ombros", 3, "12", 60, "face-pull", "face-pull"], ["Supino inclinado na máquina", "Peito", 3, "10–12", 60, "supino", "supino-inclinado-maquina"], ["Rosca martelo leve", "Bíceps", 3, "12", 60, "rosca"], ["Ponte de glúteos", "Glúteos", 3, "12", 60, "ponte"], ["Elevação curta de pernas estendidas", "Abdômen", 3, "8–12", 60, "elevacao-pernas", "elevacao-pernas-curta"], ["Cadeira adutora", "Quadril", 3, "12", 60, "adutora", "cadeira-adutora"], ["Remada curvada com dois halteres", "Costas", 3, "8–12", 75, "remada", "remada-curvada"], ["Inclinação pélvica em pé", "Abdômen", 3, "8–12", 60, "pelve", "inclinacao-pelvica"]]}, {"title": "D — Peito, costas e braços", "items": [["Pullover com halter", "Peito e costas", 3, "8–12", 90, "pullover", "pullover"], ["Puxada com braços estendidos", "Costas", 3, "10–12", 90, "puxada-estendida", "puxada-estendida"], ["Crucifixo na polia", "Peito", 3, "12", 60, "crucifixo", "crucifixo-polia"], ["Remada unilateral", "Costas", 3, "10 cada", 75, "remada"], ["Rosca direta", "Bíceps", 3, "10–12", 60, "rosca"], ["Tríceps corda", "Tríceps", 3, "10–12", 60, "triceps"], ["Abdominal bicicleta", "Abdômen", 3, "8 cada lado", 60, "bicicleta", "abdominal-bicicleta"], ["Subida no degrau", "Pernas", 3, "8 por perna", 75, "degrau", "subida-degrau"], ["Esteira ou caminhada", "Condicionamento", 1, "10 min", 30, "caminhada", "cardio-diario"], ["Flexora em pé", "Posterior da coxa", 3, "8 por perna", 75, "flexora", "flexora-em-pe"]]}, {"title": "E — Corpo inteiro e condicionamento", "items": [["Leg press leve", "Pernas", 3, "10–12", 90, "legpress"], ["Panturrilha em pé", "Panturrilha", 3, "12–15", 60, "panturrilha", "panturrilha-em-pe"], ["Flexora sentada", "Posterior da coxa", 3, "10–12", 75, "flexora", "flexora-sentada"], ["Remada máquina", "Costas", 3, "10–12", 75, "remada"], ["Elevação frontal com halteres", "Ombros", 3, "12–15", 60, "frontal", "elevacao-frontal"], ["Abdominal reverso", "Abdômen", 3, "12", 60, "abdominal"], ["Flexão inclinada no banco", "Peito", 3, "8–12", 60, "flexao-banco", "flexao-banco"], ["Cadeira abdutora", "Quadril", 3, "12", 60, "abdutora", "cadeira-quadril", true], ["Esteira ou caminhada", "Condicionamento", 1, "10 min", 30, "caminhada", "cardio-diario"], ["Supino em pé na polia", "Peito", 3, "8–12", 75, "supino", "supino-polia"]]}];
+:root{font-family:system-ui,-apple-system,sans-serif;color:#e9f4fa;background:#081019}*{box-sizing:border-box}body{margin:0;max-width:850px;margin-inline:auto;padding:16px 16px 95px}h1{font-size:1.35rem;color:#d7ff4a}h2{font-size:1.12rem}small,.muted{color:#a6b9c7}button,input,textarea,select{font:inherit}button{background:#172737;border:1px solid #365064;color:#e9f4fa;border-radius:12px;padding:12px;cursor:pointer}button.active,.primary{background:#d5ff42;color:#152018;border-color:#d5ff42;font-weight:700}button:disabled{opacity:.4}.card{background:#101e2b;border:1px solid #273d4d;border-radius:17px;padding:15px;margin:12px 0}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1}.days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.days button{padding:10px 2px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#081019;border-top:1px solid #29404f;display:flex;justify-content:center;padding:9px;z-index:4}.tabs button{border:0;min-width:65px;padding:11px 6px}input,textarea,select{width:100%;padding:11px;background:#0b1721;color:white;border:1px solid #415565;border-radius:10px}label{display:block;margin:9px 0 5px}textarea{min-height:90px}summary{cursor:pointer;font-weight:700}svg.diagram{width:100%;max-height:150px;background:#182937;border-radius:10px}p{line-height:1.45}.tiny{font-size:.82rem}#clock{font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;color:#d5ff42} .hidden{display:none!important}.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.sets label{border:1px solid #415565;border-radius:10px;padding:10px 6px;text-align:center;margin:0}.sets input{width:auto;vertical-align:middle;margin-right:3px}.progress{height:8px;background:#29404f;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#d5ff42}.note{font-size:.8rem;line-height:1.5;color:#b9c7d4}</style><style>:root {
+  --background: #0a0d12;
+  --card: #161d28;
+  --raised: #1e2736;
+  --border: #2b3648;
+  --lime: #c6ff3d;
+  --teal: #2ee6a6;
+  --muted: #a7b3c6;
+  color: #f4f6f9;
+  background: var(--background);
+  color-scheme: dark;
+}
+body {padding: 18px 14px 93px}
+header {margin-bottom: 20px}
+h1 {margin: 0 0 5px; color: var(--lime); font-size: clamp(1.3rem, 5vw, 2rem); letter-spacing: -.04em}
+small, .muted {color: var(--muted)}
+.card {background: var(--card); border-color: var(--border); border-radius: 19px; padding: 14px}
+button {background: var(--raised); border-color: var(--border); min-height: 42px}
+button.active, .primary {background: var(--lime); border-color: var(--lime); color: var(--background)}
+.tabs {background: var(--background); border-color: var(--border); gap: 5px}
+.tabs button {flex: 1; max-width: 150px}
+.days button {min-width: 0; padding: 7px 2px}
+.days strong, .days span {display: block}
+.days span {font-size: .72rem}
+.overview {background: linear-gradient(135deg, var(--raised), var(--card))}
+.overview h2 {margin: 0 0 6px; font-size: 1.24rem}
+.progress span {background: var(--teal)}
+.exercise-card[open] {border-color: #465471}
+.exercise-card summary {display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 11px; list-style: none; min-height: 70px}
+.exercise-card summary::-webkit-details-marker {display: none}
+.exercise-card summary::after {content: '⌄'; color: var(--lime); font-size: 1.25rem}
+.exercise-card[open] summary::after {transform: rotate(180deg)}
+.exercise-card summary b, .exercise-card summary small {display: block}
+.exercise-card summary b {margin: 4px 0; line-height: 1.2}
+.exercise-thumb {width: 84px; height: 70px; object-fit: contain; background: #fff; border-radius: 11px}
+.no-thumb {background: var(--raised); display: grid; place-items: center; color: var(--muted); text-align: center; font-size: .68rem}
+.exercise-group {font-size: .7rem; font-weight: 700; color: var(--lime)}
+.exercise-meta {font-weight: 400; font-size: .72rem}
+.exercise-photos {display: grid; grid-template-columns: repeat(auto-fit,minmax(105px,1fr)); gap: 7px; margin: 13px 0}
+.exercise-photos figure {margin: 0; min-width: 0}
+.exercise-photos img {width: 100%; height: clamp(115px, 42vw, 225px); object-fit: contain; background: #fff; border-radius: 11px}
+.exercise-photos figcaption {text-align:center; color: var(--muted); font-size: .73rem; margin-top: 2px}
+.exercise-clocks {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 14px 0}
+.exercise-clock {border: 1px solid var(--border); padding: 8px; background: var(--background); border-radius: 13px; min-width: 0}
+.clock-running {border-color: var(--teal)}
+.clock-heading {display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; font-size: .82rem}
+.clock-heading label {margin: 0}
+.duration {display: flex; align-items: center; gap: 3px; color: var(--muted)}
+.duration input {width: 51px; padding: 5px 2px; min-height: 32px; font-size: .77rem}
+.exercise-clock output {display: block; font-weight: 760; color: var(--lime); font-variant-numeric: tabular-nums; font-size: 1.55rem; margin: 6px 0}
+.clock-message {display: block; min-height: 1.08rem; color: var(--teal); font-size: .72rem}
+.clock-buttons {display: grid; gap: 5px}
+.clock-buttons button {padding: 6px 4px; font-size: .8rem}
+@media (min-width: 480px) {
+  .clock-buttons {grid-template-columns: repeat(2, minmax(0,1fr))}
+  .exercise-card summary {grid-template-columns: 104px minmax(0,1fr) auto}
+  .exercise-thumb {width: 104px; height: 82px}
+}
+.renewal p {margin: 0 0 8px}
+.exercise-history {width: 100%}
+#load-progress {scroll-margin-top: 14px}
+#load-progress h3 {font-size: .94rem; margin-bottom: 8px}
+.load-chart {padding: 0; list-style: none; margin: 0}
+.load-chart li {margin: 10px 0}
+.load-meter {position: relative; isolation: isolate; overflow: hidden; background: var(--background); border-radius: 8px; padding: 6px 9px}
+.load-bar {position: absolute; z-index: -1; inset: 0 auto 0 0; background: #295045}
+.load-meter strong {font-variant-numeric: tabular-nums}
+
+
+/* The name opens choices in place; the rest of the card expands its controls. */
+.exercise-card summary {grid-template-columns:84px minmax(0,1fr)}
+.exercise-card summary::after {display:none}
+.exercise-name {border:0;background:transparent;color:inherit;font:inherit;font-weight:700;line-height:1.3;padding:4px 0;text-align:left;display:flex;align-items:center;gap:8px;width:100%;min-height:44px}
+.exercise-name span {color:var(--lime);margin-left:auto;flex-shrink:0}
+.exercise-name:focus-visible {outline:2px solid var(--lime);border-radius:5px}
+.workout-group-heading {font-size:.95rem;color:var(--lime);margin:24px 2px 7px}
+#exercisePicker {width:calc(100% - 28px);max-width:480px;max-height:85dvh;padding:18px;background:var(--card);color:inherit;border:1px solid var(--border);border-radius:20px}
+#exercisePicker::backdrop {background:#000b}
+.picker-head {display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.picker-head h2 {margin:0 0 5px}
+.picker-head button {font-size:1.5rem;padding:2px 13px}
+.picker-note {line-height:1.5;margin:15px 0}
+.picker-option {display:block;width:100%;text-align:left;margin:9px 0;padding:13px}
+.picker-option strong,.picker-option small {display:block}
+.picker-option small {font-size:.8rem;margin-top:5px}
+.picker-option.chosen {border-color:var(--lime)}
+@media(min-width:480px){.exercise-card summary{grid-template-columns:104px minmax(0,1fr)}}
+
+.exercise-photo-button {padding: 0; border: 0; display: block; width: 100%; background: transparent}
+.exercise-photo-button img {display: block}
+.exercise-photo-button:focus-visible {outline: 3px solid var(--lime); outline-offset: 3px}
+.photo-thumb-button {width: fit-content}
+#exercisePhotoViewer {
+  width: calc(100% - 12px);
+  max-width: none;
+  height: calc(100% - 12px);
+  max-height: none;
+  padding: 12px;
+  background: var(--card);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+#exercisePhotoViewer[open] {display: flex; flex-direction: column; gap: 10px}
+#exercisePhotoViewer::backdrop {background: #000e}
+.photo-viewer-header, .photo-viewer-controls {display: flex; gap: 12px; align-items: center}
+.photo-viewer-header {justify-content: space-between}
+.photo-viewer-header h2 {font-size: 1.2rem; overflow-wrap: anywhere; margin: 0}
+.photo-viewer-header button {min-height: 48px; color: var(--lime)}
+.photo-viewer-controls {justify-content: center}
+.photo-viewer-controls button {min-width: 52px; min-height: 48px; font-size: 1.4rem}
+.photo-viewer-scroll {flex: 1; min-height: 0; overflow: auto; background: #fff; border-radius: 10px}
+.photo-viewer-scroll img {object-fit: contain; max-width: none}
+.exercise-photos {display:grid;grid-template-columns:1fr}
+.exercise-photos img {width:100%;height:auto;max-height:64vh;object-fit:contain}
+.exercise-instruction {font-size:1rem;line-height:1.55}
+.demo-action {color:var(--lime);font-weight:700}
+#demoToggle {align-self:center}
+.exercise-media .demo-action {display:inline-flex;align-items:center;min-height:44px;margin:4px 0}
+
+.exercise-card summary {display:flex;justify-content:space-between;gap:14px;min-height:46px;cursor:pointer;font-size:1.1rem}
+.exercise-card summary::after{flex:none}
+.exercise-card{padding:8px 14px;margin-bottom:8px}
+.exercise-photos {grid-template-columns:1fr}
+.exercise-photos img {height:auto;max-height:340px}
+</style></head><body>
+<header><h1>Meu Treino</h1><small>Treinos A–E<span id="installed-version"></span></small></header><div id="app"></div><nav class="tabs" id="tabs"></nav>
+<dialog id="exercisePhotoViewer" aria-labelledby="exercisePhotoTitle">
+    <div class="photo-viewer-header">
+        <h2 id="exercisePhotoTitle"></h2>
+        <button autofocus type="button" onclick="this.closest('dialog').close()">Fechar</button>
+    </div>
+    <div class="photo-viewer-controls" aria-label="Zoom da imagem">
+        <button type="button" onclick="changeExercisePhotoZoom(-1)" aria-label="Diminuir zoom">−</button>
+        <output id="exercisePhotoZoom" aria-live="polite">100%</output>
+        <button type="button" onclick="changeExercisePhotoZoom(1)" aria-label="Aumentar zoom">+</button>
+    </div>
+    <button type="button" id="demoToggle" hidden>Pausar sequência</button>
+    <div class="photo-viewer-scroll" id="exercisePhotoScroll"><img id="exercisePhotoLarge" alt=""></div>
+    <p id="exercisePhotoUnavailable" hidden>Imagem indisponível.</p>
+</dialog><dialog id="exercisePicker" aria-labelledby="picker-title"><div class="picker-head"><div><h2 id="picker-title">Trocar exercício</h2><small id="picker-group"></small></div><button type="button" aria-label="Fechar opções" onclick="document.getElementById('exercisePicker').close()">×</button></div><p class="tiny muted picker-note">Escolha uma alternativa para a mesma região. Confira a posição, o aparelho e a ênfase antes de trocar. Movimentos já usados em outro cartão deste treino ficam fora da lista.</p><div id="picker-options"></div><p id="picker-empty" class="tiny muted picker-note" hidden>Nenhuma troca disponível após aplicar o filtro de movimentos já usados.</p></dialog><script>function asset(path){return path}</script><script>const exerciseImages = {"Esteira ou caminhada": ["Walking_Treadmill/0.jpg", "Walking_Treadmill/1.jpg"], "Leg press 45°": ["Leg_Press/0.jpg", "Leg_Press/1.jpg"], "Cadeira extensora": ["Leg_Extensions/0.jpg", "Leg_Extensions/1.jpg"], "Mesa flexora deitada": ["Lying_Leg_Curls/0.jpg", "Lying_Leg_Curls/1.jpg"], "Cadeira adutora": ["Thigh_Adductor/0.jpg", "Thigh_Adductor/1.jpg"], "Supino reto na máquina": ["Machine_Bench_Press/0.jpg", "Machine_Bench_Press/1.jpg"], "Supino inclinado na máquina": ["Leverage_Incline_Chest_Press/0.jpg", "Leverage_Incline_Chest_Press/1.jpg"], "Remada máquina": ["Leverage_Iso_Row/0.jpg", "Leverage_Iso_Row/1.jpg"], "Puxada frontal": ["Wide-Grip_Lat_Pulldown/0.jpg", "Wide-Grip_Lat_Pulldown/1.jpg"], "Puxada com braços estendidos": ["Straight-Arm_Pulldown/0.jpg", "Straight-Arm_Pulldown/1.jpg"], "Face pull na polia": ["Face_Pull/0.jpg", "Face_Pull/1.jpg"], "Rosca na polia baixa": ["Standing_Biceps_Cable_Curl/0.jpg", "Standing_Biceps_Cable_Curl/1.jpg"], "Tríceps na polia": ["Triceps_Pushdown/0.jpg", "Triceps_Pushdown/1.jpg"], "Tríceps acima da cabeça com corda": ["Triceps_Overhead_Extension_with_Rope/0.jpg", "Triceps_Overhead_Extension_with_Rope/1.jpg"], "Abdominal na polia alta": ["Cable_Crunch/0.jpg", "Cable_Crunch/1.jpg"], "Remada sentada na polia": ["Seated_Cable_Rows/0.jpg", "Seated_Cable_Rows/1.jpg"], "Encolhimento bilateral na polia": ["Cable_Shrugs/0.jpg", "Cable_Shrugs/1.jpg"], "Flexão de punhos com apoio": ["Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg", "Seated_Dumbbell_Palms-Up_Wrist_Curl/1.jpg"], "Extensão de punhos com apoio": ["Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg", "Seated_Dumbbell_Palms-Down_Wrist_Curl/1.jpg"], "Crucifixo na polia de cima para baixo": ["Cable_Crossover/0.jpg", "Cable_Crossover/1.jpg"], "Crucifixo na polia de baixo para cima": ["Low_Cable_Crossover/0.jpg", "Low_Cable_Crossover/1.jpg"], "Rosca martelo bilateral com corda": ["Cable_Hammer_Curls_-_Rope_Attachment/0.jpg", "Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"], "Rosca inclinada bilateral": ["Incline_Dumbbell_Curl/0.jpg", "Incline_Dumbbell_Curl/1.jpg"], "Rosca Scott bilateral": ["Machine_Preacher_Curls/0.jpg", "Machine_Preacher_Curls/1.jpg"], "Crucifixo inverso na máquina": ["Reverse_Machine_Flyes/0.jpg", "Reverse_Machine_Flyes/1.jpg"], "Flexora sentada bilateral": ["Seated_Leg_Curl/0.jpg", "Seated_Leg_Curl/1.jpg"], "Puxada frontal com pegada neutra": ["V-Bar_Pulldown/0.jpg", "V-Bar_Pulldown/1.jpg"], "Voador de peito na máquina": ["Butterfly/0.jpg", "Butterfly/1.jpg"], "Cadeira abdutora": ["Thigh_Abductor/0.jpg", "Thigh_Abductor/1.jpg"], "Desenvolvimento de ombros na máquina": ["Machine_Shoulder_Military_Press/0.jpg", "Machine_Shoulder_Military_Press/1.jpg"], "Rosca bíceps na polia com apoio": ["Cable_Preacher_Curl/0.jpg", "Cable_Preacher_Curl/1.jpg"]};
+</script><script>const exerciseClocks = new Map();
+let alarmAudio;
+
+function unlockAlarm() {
+  try {
+    alarmAudio ??= new AudioContext();
+    if (alarmAudio.state !== 'running') alarmAudio.resume().catch(() => {});
+  } catch {}
+}
+
+function playAlarm(mode) {
+  if (alarmAudio?.state !== 'running') return;
+  const start = alarmAudio.currentTime;
+  const notes = mode === 'rest' ? [660, 880, 1047] : [880, 660];
+  for (const [index, frequency] of notes.entries()) {
+    const tone = alarmAudio.createOscillator();
+    const volume = alarmAudio.createGain();
+    const time = start + index * 0.19;
+    tone.frequency.value = frequency;
+    volume.gain.setValueAtTime(0.001, time);
+    volume.gain.exponentialRampToValueAtTime(0.20, time + 0.025);
+    volume.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+    tone.connect(volume).connect(alarmAudio.destination);
+    tone.start(time);
+    tone.stop(time + 0.16);
+  }
+}
+
+function executionDuration(target) {
+  const timed = target.match(/^(\d+)(?:–\d+)?\s*(min|s)$/);
+  return timed ? Number(timed[1]) * (timed[2] === 'min' ? 60 : 1) : 30;
+}
+
+function exerciseClockHTML(id, mode, initial) {
+  const key = id + '-' + mode;
+  if (!exerciseClocks.has(key)) {
+    exerciseClocks.set(key, { initial, remaining: initial * 1000, until: null, done: false });
+  }
+  const clock = exerciseClocks.get(key);
+  const label = mode === 'rest' ? 'Descanso' : 'Execução';
+  return `<section class="exercise-clock" data-clock="${key}">
+    <div class="clock-heading"><label for="duration-${key}">${label}</label>
+      <label class="duration"><input id="duration-${key}" type="number" min="1" max="3600" value="${clock.initial}" aria-label="Duração de ${label.toLowerCase()} em segundos" onchange="changeExerciseDuration('${key}',this)"> s</label>
+    </div>
+    <output>${fmt(Math.ceil(clock.remaining / 1000))}</output>
+    <small class="clock-message" aria-live="polite">${clock.done ? 'Tempo concluído' : ''}</small>
+    <div class="clock-buttons"><button type="button" onclick="toggleExerciseClock('${key}')">${clock.until ? 'Pausar' : 'Iniciar'}</button><button type="button" onclick="resetExerciseClock('${key}')">Reiniciar</button></div>
+  </section>`;
+}
+
+function changeExerciseDuration(key, input) {
+  const clock = exerciseClocks.get(key);
+  const duration = input.valueAsNumber;
+  if (Number.isInteger(duration) && duration >= 1 && duration <= 3600) {
+    clock.initial = duration;
+    resetExerciseClock(key);
+  }
+  input.value = clock.initial;
+}
+
+function resetExerciseClock(key) {
+  const clock = exerciseClocks.get(key);
+  clock.until = null;
+  clock.remaining = clock.initial * 1000;
+  clock.done = false;
+  paintExerciseClock(key, clock);
+}
+
+function toggleExerciseClock(key) {
+  unlockAlarm();
+  const clock = exerciseClocks.get(key);
+  const now = Date.now();
+  tickExerciseClocks(now);
+  if (clock.until) {
+    clock.remaining = clock.until - now;
+    clock.until = null;
+  } else {
+    if (clock.done) resetExerciseClock(key);
+    clock.until = now + clock.remaining;
+  }
+  paintExerciseClock(key, clock);
+}
+
+function paintExerciseClock(key, clock) {
+  const panel = document.querySelector(`[data-clock="${key}"]`);
+  if (!panel) return;
+  const time = fmt(Math.ceil(clock.remaining / 1000));
+  const output = panel.querySelector('output');
+  if (output.textContent !== time) output.textContent = time;
+  const status = panel.querySelector('.clock-message');
+  const message = clock.done ? 'Tempo concluído' : '';
+  if (status.textContent !== message) status.textContent = message;
+  const button = panel.querySelector('button');
+  const label = clock.until ? 'Pausar' : 'Iniciar';
+  if (button.textContent !== label) button.textContent = label;
+  panel.classList.toggle('clock-running', Boolean(clock.until));
+}
+
+function tickExerciseClocks(now = Date.now()) {
+  for (const [key, clock] of exerciseClocks) {
+    if (!clock.until) continue;
+    clock.remaining = Math.max(0, clock.until - now);
+    if (!clock.remaining) {
+      clock.until = null;
+      clock.done = true;
+      playAlarm(key.endsWith('-rest') ? 'rest' : 'execution');
+    }
+    paintExerciseClock(key, clock);
+  }
+}
+
+setInterval(tickExerciseClocks, 200);
+document.addEventListener('visibilitychange', () => tickExerciseClocks());
+</script><script>let progressExercise = '', progressMetric='', bodyMetric='weight';
+function finiteValue(v){if(v===null||v===undefined||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null}
+function workoutHistory(name) {
+ return db.logs.flatMap(log=>(log.items||[]).filter(item=>item.name===name&&Number(item.completed)>0).map(item=>({date:log.date,loggedAt:log.loggedAt,workout:log.workout,reps:item.reps,sets:Number(item.completed),kg:finiteValue(item.kg)})));
+}
+function showExerciseProgress(index){progressExercise=selectedExercise(index);const history=workoutHistory(progressExercise);progressMetric=history.some(row=>row.kg!==null)?'kg':'reps';tab='historico';render();document.getElementById('load-progress').scrollIntoView()}
+function valueLabel(value,unit){return Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2})+(unit?' '+unit:'')}
+function evolutionChart(points,unit,title){
+ if(!points.length)return '<p class="muted tiny">Ainda não há registros para este gráfico. Os valores aparecerão depois de você salvar seus dados.</p>';
+ const width=320,height=170,left=43,right=17,top=22,bottom=35,values=points.map(p=>p.value);
+ let min=Math.min(...values),max=Math.max(...values);const pad=Math.max(1,(max-min)*.15);min=Math.max(0,min-pad);max+=pad;
+ const x=i=>left+(points.length===1?.5:i/(points.length-1))*(width-left-right),y=v=>top+(max-v)/(max-min)*(height-top-bottom);
+ const path=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.value).toFixed(1)).join(' ');
+ const delta=points.length>1?points.at(-1).value-points[0].value:null;
+ return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}" style="width:100%;height:auto;margin-top:12px;background:#0a0d12;border-radius:12px">
+ ${[0,.5,1].map(f=>{const v=min+(max-min)*f,cy=y(v);return `<line x1="${left}" x2="${width-right}" y1="${cy}" y2="${cy}" stroke="#29394b"/><text x="${left-5}" y="${cy+4}" text-anchor="end" fill="#a7b3c6" font-size="10">${Math.round(v*10)/10}</text>`}).join('')}
+ <path d="${path}" fill="none" stroke="#c6ff3d" stroke-width="2.5"/>
+ ${points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.value)}" r="4" fill="#2ee6a6"><title>${esc(p.date)}: ${valueLabel(p.value,unit)}</title></circle>`).join('')}
+ <text x="${left}" y="${height-10}" fill="#a7b3c6" font-size="10">${esc(points[0].date.slice(0,10))}</text><text x="${width-right}" y="${height-10}" text-anchor="end" fill="#a7b3c6" font-size="10">${esc(points.at(-1).date.slice(0,10))}</text></svg>
+ <p class="tiny"><b>Primeiro:</b> ${valueLabel(points[0].value,unit)} · <b>Último:</b> ${valueLabel(points.at(-1).value,unit)}${delta===null?'':` · <b>Variação:</b> ${delta>0?'+':''}${valueLabel(delta,unit)}`}</p>
+ <details><summary class="tiny">Ver valores do gráfico</summary><ol class="tiny">${points.map(p=>`<li>${esc(p.date)}: ${valueLabel(p.value,unit)}</li>`).join('')}</ol></details>`;
+}
+function progressionHTML(){
+ const allNames=[...new Set([...plans.flatMap(p=>p.items.filter(e=>e[1]!=='Condicionamento').map(e=>e[0])),...Object.keys(gymCatalog),...db.logs.flatMap(l=>(l.items||[]).map(i=>i.name))])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const exercise=allNames.includes(progressExercise)?progressExercise:allNames.find(n=>workoutHistory(n).length)||allNames[0],history=workoutHistory(exercise);
+ if(!progressMetric || !progressExercise)progressMetric=history.some(row=>row.kg!==null)?'kg':'reps';
+ const unit=progressMetric==='kg'?'kg':'repetições';
+ const points=history.flatMap(r=>{const value=progressMetric==='kg'?r.kg:(/^\d+(?:\.\d+)?$/.test(String(r.reps).trim())?finiteValue(r.reps):null);return value===null?[]:[{date:r.date,value}]}).slice(0,12).reverse();
+ const savedSessions=db.logs.filter(l=>(l.items||[]).some(i=>Number(i.completed)>0)).length;
+ const body=(db.measurements||[]).filter(r=>finiteValue(r[bodyMetric])!==null).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).slice(-12).map(r=>({date:r.date,value:Number(r[bodyMetric])}));
+ return `<section class="card"><h2>Sua evolução</h2><p><b>${savedSessions}</b> treinos salvos com séries concluídas · <b>${db.cardio.length}</b> atividades de cardio.</p><p>Informe carga e repetições no cartão, marque as séries feitas e toque em “Concluir treino e salvar”.</p></section>
+ <section class="card" id="load-progress"><h2>Gráfico por exercício</h2><label for="progress-exercise">Exercício</label><select id="progress-exercise" onchange="progressExercise=this.value;progressMetric=workoutHistory(progressExercise).some(row=>row.kg!==null)?'kg':'reps';render()">${allNames.map(n=>`<option value="${esc(n)}" ${n===exercise?'selected':''}>${esc(n)}</option>`).join('')}</select>
+ <label for="progress-metric">O que acompanhar</label><select id="progress-metric" onchange="progressMetric=this.value;render()"><option value="kg" ${progressMetric==='kg'?'selected':''}>Carga (kg)</option><option value="reps" ${progressMetric==='reps'?'selected':''}>Repetições realizadas</option></select>
+ ${evolutionChart(points,unit,`Evolução de ${progressMetric==='kg'?'carga':'repetições'} em ${exercise}`)}
+ ${!points.length?'<p class="tiny muted">No treino: informe carga e repetições realmente feitas, marque as séries e toque em “Concluir treino e salvar”. Intervalos sugeridos como 8–12 não são contados como repetições realizadas.</p>':''}</section>
+ <section class="card"><h2>Peso e cintura</h2><p class="tiny muted">Registro opcional. Não há estimativa automática de gordura corporal.</p><label for="body-metric">Medida do gráfico</label><select id="body-metric" onchange="bodyMetric=this.value;render()"><option value="weight" ${bodyMetric==='weight'?'selected':''}>Peso (kg)</option><option value="waist" ${bodyMetric==='waist'?'selected':''}>Cintura (cm)</option></select>
+ ${evolutionChart(body,bodyMetric==='weight'?'kg':'cm',bodyMetric==='weight'?'Evolução do peso':'Evolução da cintura')}
+ <label for="measurement-date">Data</label><input id="measurement-date" type="date" value="${today()}"><div class="row"><label>Peso (kg)<input id="measurement-weight" type="number" min="1" step="0.1" placeholder="Seu peso medido"></label><label>Cintura (cm)<input id="measurement-waist" type="number" min="1" step="0.1" placeholder="Sua medida"></label></div><button class="primary" type="button" onclick="saveBodyMeasurement()">Salvar medida</button></section>`;
+}
+function saveBodyMeasurement(){
+ const date=document.getElementById('measurement-date').value,w=document.getElementById('measurement-weight').value,c=document.getElementById('measurement-waist').value;
+ const weight=w===''?null:finiteValue(w),waist=c===''?null:finiteValue(c);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||(!w&&!c)||(w&&(weight===null||weight<=0))||(c&&(waist===null||waist<=0))){alert('Informe uma data e pelo menos uma medida positiva.');return false}
+ db.measurements??=[];db.measurements.push({date,weight,waist,at:Date.now()});save();render();return true;
+}
+</script><script>
+const key='meutreino_v2_rotacao', old=JSON.parse(localStorage.getItem(key)||'{}');let db={cycle:1,start:today(),logs:[],diary:[],cardio:[],measurements:[],swaps:{},entries:{},completed:{},rotation:1,nextWorkout:0,round:0,...old};function save(){localStorage.setItem(key,JSON.stringify(db))}function today(){const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)}const expandedExercises = new Set();const workoutLetters='ABCDE';let tab='treino',day=nextWorkoutIndex();let timer=null,seconds=0,running=false,lastTick=0;
+function nextWorkoutIndex(){return db.nextWorkout}
+function advanceRotation(index){
+    if(index!==db.nextWorkout)return;
+    if(index===4){db.rotation=db.rotation===1?2:1;db.round++;db.nextWorkout=0}
+    else db.nextWorkout++;
+}
+function openExerciseCard(card){
+    if(!card.open)return;
+    for(const other of document.querySelectorAll('.exercise-card[open]'))if(other!==card)other.open=false;
+}
+
 const plans = [
   {
-    "title": "A — Full body com ênfase alternada",
-    "focus": "Quadríceps e glúteos; pressão horizontal; remada e região posterior dos ombros.",
+    "title": "A — Corpo inteiro",
+    "focus": "Quadríceps e glúteos, peito inclinado e ombro lateral.",
     "items": [
+      [
+        "Esteira ou caminhada",
+        "Condicionamento",
+        1,
+        "5–10 min",
+        30,
+        "caminhada",
+        "cardio-diario"
+      ],
       [
         "Agachamento na V-Squat (de frente)",
         "Pernas",
@@ -18,40 +335,40 @@ const plans = [
         "agachamento-na-v-squat-de-frente"
       ],
       [
-        "Supino reto na máquina",
+        "Leg press 45°",
+        "Pernas",
+        3,
+        "10–12",
+        90,
+        "gym",
+        "leg-press-45"
+      ],
+      [
+        "Supino inclinado na máquina",
         "Peito",
         3,
         "8–12",
         90,
         "gym",
-        "supino-reto-na-maquina"
+        "supino-inclinado-na-maquina"
       ],
       [
-        "Remada máquina",
+        "Remada sentada na polia",
         "Costas",
         3,
         "10–12",
-        90,
+        75,
         "gym",
-        "remada-maquina"
+        "remada-sentada-na-polia"
       ],
       [
-        "Face pull na polia",
+        "Elevação lateral bilateral na polia",
         "Ombros",
         3,
-        "12",
-        60,
-        "gym",
-        "face-pull-na-polia"
-      ],
-      [
-        "Rosca na polia baixa",
-        "Bíceps",
-        3,
         "10–12",
-        60,
+        75,
         "gym",
-        "rosca-na-polia-baixa"
+        "elevacao-lateral-bilateral-na-polia"
       ],
       [
         "Tríceps na polia",
@@ -63,182 +380,38 @@ const plans = [
         "triceps-na-polia"
       ],
       [
-        "Abdominal na polia alta",
+        "Rosca na polia baixa",
+        "Bíceps",
+        3,
+        "10–12",
+        60,
+        "gym",
+        "rosca-na-polia-baixa"
+      ],
+      [
+        "Prancha inclinada de frente",
         "Abdômen",
         3,
-        "12",
-        60,
-        "gym",
-        "abdominal-na-polia-alta"
-      ],
-      [
-        "Esteira ou caminhada",
-        "Condicionamento",
-        1,
-        "10 min",
-        30,
-        "caminhada",
-        "cardio-diario"
-      ]
-    ]
-  },
-  {
-    "title": "B — Full body com ênfase alternada",
-    "focus": "Posterior da coxa; maior ênfase na região superior do peitoral; puxada vertical. Ombro anterior e braços participam dos movimentos compostos.",
-    "items": [
-      [
-        "Mesa flexora deitada",
-        "Pernas",
-        3,
-        "10–12",
+        "15–20 s",
         75,
         "gym",
-        "mesa-flexora-deitada"
-      ],
-      [
-        "Supino inclinado na máquina",
-        "Peito",
-        3,
-        "8–12",
-        90,
-        "gym",
-        "supino-inclinado-na-maquina"
-      ],
-      [
-        "Puxada frontal",
-        "Costas",
-        3,
-        "10–12",
-        90,
-        "gym",
-        "puxada-frontal"
-      ],
-      [
-        "Esteira ou caminhada",
-        "Condicionamento",
-        1,
-        "10 min",
-        30,
-        "caminhada",
-        "cardio-diario"
+        "prancha-inclinada-de-frente"
       ]
     ]
   },
   {
-    "title": "C — Full body com ênfase alternada",
-    "focus": "Adutores da coxa; pressão horizontal; remada e região posterior dos ombros.",
+    "title": "B — Corpo inteiro",
+    "focus": "Extensora e flexora, puxada vertical e bíceps apoiado.",
     "items": [
-      [
-        "Cadeira adutora",
-        "Pernas",
-        3,
-        "12",
-        75,
-        "gym",
-        "cadeira-adutora"
-      ],
-      [
-        "Supino reto na máquina",
-        "Peito",
-        3,
-        "8–12",
-        90,
-        "gym",
-        "supino-reto-na-maquina"
-      ],
-      [
-        "Remada máquina",
-        "Costas",
-        3,
-        "10–12",
-        90,
-        "gym",
-        "remada-maquina"
-      ],
-      [
-        "Face pull na polia",
-        "Ombros",
-        3,
-        "12",
-        60,
-        "gym",
-        "face-pull-na-polia"
-      ],
-      [
-        "Rosca na polia baixa",
-        "Bíceps",
-        3,
-        "10–12",
-        60,
-        "gym",
-        "rosca-na-polia-baixa"
-      ],
-      [
-        "Tríceps na polia",
-        "Tríceps",
-        3,
-        "10–12",
-        60,
-        "gym",
-        "triceps-na-polia"
-      ],
       [
         "Esteira ou caminhada",
         "Condicionamento",
         1,
-        "10 min",
+        "5–10 min",
         30,
         "caminhada",
         "cardio-diario"
-      ]
-    ]
-  },
-  {
-    "title": "D — Full body com ênfase alternada",
-    "focus": "Posterior da coxa e glúteos; maior ênfase na região superior do peitoral; puxada vertical. Ombro anterior e braços participam dos movimentos compostos.",
-    "items": [
-      [
-        "Stiff na V-Squat",
-        "Pernas",
-        3,
-        "10–12",
-        90,
-        "gym",
-        "stiff-na-v-squat"
       ],
-      [
-        "Supino inclinado na máquina",
-        "Peito",
-        3,
-        "8–12",
-        90,
-        "gym",
-        "supino-inclinado-na-maquina"
-      ],
-      [
-        "Puxada frontal",
-        "Costas",
-        3,
-        "10–12",
-        90,
-        "gym",
-        "puxada-frontal"
-      ],
-      [
-        "Esteira ou caminhada",
-        "Condicionamento",
-        1,
-        "10 min",
-        30,
-        "caminhada",
-        "cardio-diario"
-      ]
-    ]
-  },
-  {
-    "title": "E — Full body com ênfase alternada",
-    "focus": "Quadríceps; pressão horizontal; dorsais e região posterior dos ombros.",
-    "items": [
       [
         "Cadeira extensora",
         "Pernas",
@@ -249,6 +422,15 @@ const plans = [
         "cadeira-extensora"
       ],
       [
+        "Mesa flexora deitada",
+        "Pernas",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "mesa-flexora-deitada"
+      ],
+      [
         "Supino reto na máquina",
         "Peito",
         3,
@@ -256,6 +438,84 @@ const plans = [
         90,
         "gym",
         "supino-reto-na-maquina"
+      ],
+      [
+        "Puxada frontal",
+        "Costas",
+        3,
+        "10–12",
+        90,
+        "gym",
+        "puxada-frontal"
+      ],
+      [
+        "Crucifixo inverso bilateral na polia",
+        "Ombros",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "crucifixo-inverso-bilateral-na-polia"
+      ],
+      [
+        "Encolhimento bilateral na polia",
+        "Trapézio",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "encolhimento-bilateral-na-polia"
+      ],
+      [
+        "Rosca Scott bilateral",
+        "Bíceps",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "rosca-scott-bilateral"
+      ],
+      [
+        "Contração abdominal deitada",
+        "Abdômen",
+        3,
+        "10–15 s",
+        75,
+        "gym",
+        "contracao-abdominal-deitada"
+      ]
+    ]
+  },
+  {
+    "title": "C — Corpo inteiro",
+    "focus": "Posterior e glúteos, voador e tríceps francês.",
+    "items": [
+      [
+        "Esteira ou caminhada",
+        "Condicionamento",
+        1,
+        "5–10 min",
+        30,
+        "caminhada",
+        "cardio-diario"
+      ],
+      [
+        "Stiff na V-Squat",
+        "Pernas",
+        3,
+        "10–12",
+        90,
+        "gym",
+        "stiff-na-v-squat"
+      ],
+      [
+        "Voador de peito na máquina",
+        "Peito",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "voador-de-peito-na-maquina"
       ],
       [
         "Puxada com braços estendidos",
@@ -276,40 +536,205 @@ const plans = [
         "face-pull-na-polia"
       ],
       [
-        "Rosca na polia baixa",
+        "Rosca martelo bilateral com corda",
         "Bíceps",
         3,
         "10–12",
-        60,
+        75,
         "gym",
-        "rosca-na-polia-baixa"
+        "rosca-martelo-bilateral-com-corda"
       ],
       [
-        "Tríceps na polia",
+        "Tríceps acima da cabeça com corda",
         "Tríceps",
         3,
         "10–12",
         60,
         "gym",
-        "triceps-na-polia"
+        "triceps-acima-da-cabeca-com-corda"
       ],
       [
-        "Abdominal na polia alta",
+        "Deslizamento de calcanhar deitado",
         "Abdômen",
         3,
-        "12",
-        60,
+        "6–8 por lado",
+        75,
         "gym",
-        "abdominal-na-polia-alta"
-      ],
+        "deslizamento-de-calcanhar-deitado"
+      ]
+    ]
+  },
+  {
+    "title": "D — Corpo inteiro",
+    "focus": "Abdutora, três trajetórias de crossover e desenvolvimento.",
+    "items": [
       [
         "Esteira ou caminhada",
         "Condicionamento",
         1,
-        "10 min",
+        "5–10 min",
         30,
         "caminhada",
         "cardio-diario"
+      ],
+      [
+        "Cadeira abdutora",
+        "Pernas",
+        3,
+        "12",
+        75,
+        "gym",
+        "cadeira-abdutora"
+      ],
+      [
+        "Crucifixo na polia de cima para baixo",
+        "Peito",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "crucifixo-na-polia-de-cima-para-baixo"
+      ],
+      [
+        "Crucifixo na polia na altura do peito",
+        "Peito",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "crucifixo-na-polia-na-altura-do-peito"
+      ],
+      [
+        "Crucifixo na polia de baixo para cima",
+        "Peito",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "crucifixo-na-polia-de-baixo-para-cima"
+      ],
+      [
+        "Remada máquina",
+        "Costas",
+        3,
+        "10–12",
+        90,
+        "gym",
+        "remada-maquina"
+      ],
+      [
+        "Desenvolvimento de ombros na máquina",
+        "Ombros",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "desenvolvimento-de-ombros-na-maquina"
+      ],
+      [
+        "Rosca bilateral na polia alta",
+        "Bíceps",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "rosca-polia-alta"
+      ],
+      [
+        "Marcha curta deitada",
+        "Abdômen",
+        3,
+        "6–8 por lado",
+        75,
+        "gym",
+        "marcha-curta-deitada"
+      ]
+    ]
+  },
+  {
+    "title": "E — Corpo inteiro",
+    "focus": "Adutores, panturrilhas, remada alta e antebraço.",
+    "items": [
+      [
+        "Esteira ou caminhada",
+        "Condicionamento",
+        1,
+        "5–10 min",
+        30,
+        "caminhada",
+        "cardio-diario"
+      ],
+      [
+        "Cadeira adutora",
+        "Pernas",
+        3,
+        "12",
+        75,
+        "gym",
+        "cadeira-adutora"
+      ],
+      [
+        "Panturrilha em pé com apoio",
+        "Pernas",
+        3,
+        "12–15",
+        75,
+        "gym",
+        "panturrilha-em-pe-com-apoio"
+      ],
+      [
+        "Pressão bilateral na polia na altura do peito",
+        "Peito",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "supino-em-pe-na-polia"
+      ],
+      [
+        "Remada alta na máquina com apoio",
+        "Costas",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "remada-alta-maquina"
+      ],
+      [
+        "Elevação frontal bilateral na polia",
+        "Ombros",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "elevacao-frontal-polia"
+      ],
+      [
+        "Rosca inversa bilateral na polia",
+        "Bíceps",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "rosca-inversa-polia"
+      ],
+      [
+        "Tríceps coice bilateral na polia",
+        "Tríceps",
+        3,
+        "10–12",
+        75,
+        "gym",
+        "triceps-coice-polia"
+      ],
+      [
+        "Contração abdominal sentada",
+        "Abdômen",
+        3,
+        "10–15 s",
+        75,
+        "gym",
+        "contracao-abdominal-sentada"
       ]
     ]
   }
@@ -318,7 +743,7 @@ const gymCatalog = {
   "Agachamento na V-Squat (de frente)": {
     "group": "Pernas",
     "equipment": "V-Squat com apoio nos ombros",
-    "instruction": "Use o aparelho da foto e confirme apoio, travas e amplitude com o instrutor, respeitando a orientação para seu joelho e coluna.",
+    "instruction": "Use o aparelho da foto e confirme apoio, travas e amplitude com o instrutor, usando amplitude confortável.",
     "muscles": [
       "quadríceps",
       "glúteos"
@@ -374,7 +799,7 @@ const gymCatalog = {
   "Cadeira extensora": {
     "group": "Pernas",
     "equipment": "Cadeira extensora — confirmada por você",
-    "instruction": "Faça com as duas pernas. Alinhe o eixo do aparelho ao joelho e ajuste o rolo; carga e amplitude dependem da orientação para seu joelho.",
+    "instruction": "Faça com as duas pernas. Alinhe o eixo do aparelho ao joelho e ajuste o rolo; ajuste a carga e a amplitude com controle.",
     "muscles": [
       "quadríceps"
     ],
@@ -492,7 +917,8 @@ const gymCatalog = {
       "dorsais"
     ],
     "secondary": [
-      "bíceps"
+      "bíceps",
+      "antebraços"
     ],
     "movementFamily": "puxada-vertical",
     "primaryMuscle": "dorsais",
@@ -545,7 +971,7 @@ const gymCatalog = {
   "Rosca na polia baixa": {
     "group": "Bíceps",
     "equipment": "Polia baixa e barra",
-    "instruction": "Faça com os dois braços ao mesmo tempo. Mantenha os cotovelos próximos ao tronco, sem balançar o corpo.",
+    "instruction": "Faça com os dois braços ao mesmo tempo. Mantenha os cotovelos próximos ao tronco, sem balançar o corpo. Deixe de fora se o punho incomodar.",
     "muscles": [
       "bíceps"
     ],
@@ -611,14 +1037,399 @@ const gymCatalog = {
     "rest": 60,
     "picture": "Cable_Crunch",
     "emphasis": "abdômen"
+  },
+  "Crucifixo na polia de cima para baixo": {
+    "equipment": "Polia dupla regulável",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "crucifixo-polia",
+    "primaryMuscle": "peitoral",
+    "muscles": [
+      "peitoral"
+    ],
+    "secondary": [
+      "deltoide anterior"
+    ],
+    "instruction": "Una os braços à frente com controle, com os cotovelos levemente dobrados. Linha: de cima para baixo.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "peitoral"
+  },
+  "Crucifixo na polia na altura do peito": {
+    "equipment": "Polia dupla regulável",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "crucifixo-polia",
+    "primaryMuscle": "peitoral",
+    "muscles": [
+      "peitoral"
+    ],
+    "secondary": [
+      "deltoide anterior"
+    ],
+    "instruction": "Una os braços à frente com controle, com os cotovelos levemente dobrados. Linha: na altura do peito.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "peitoral"
+  },
+  "Crucifixo na polia de baixo para cima": {
+    "equipment": "Polia dupla regulável",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "crucifixo-polia",
+    "primaryMuscle": "peitoral",
+    "muscles": [
+      "peitoral"
+    ],
+    "secondary": [
+      "deltoide anterior"
+    ],
+    "instruction": "Una os braços à frente com controle, com os cotovelos levemente dobrados. Linha: de baixo para cima.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "peitoral"
+  },
+  "Panturrilha em pé com apoio": {
+    "equipment": "Piso e apoio firme",
+    "bilateral": true,
+    "equipmentKind": "bodyweight",
+    "movementFamily": "panturrilha",
+    "primaryMuscle": "panturrilhas",
+    "muscles": [
+      "panturrilhas"
+    ],
+    "secondary": [],
+    "instruction": "Com os dois pés no piso, eleve e abaixe os calcanhares com controle.",
+    "target": "12–15",
+    "rest": 75,
+    "emphasis": "panturrilhas"
+  },
+  "Elevação lateral bilateral na polia": {
+    "equipment": "Polia dupla regulável",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "elevacao-lateral",
+    "primaryMuscle": "deltoide lateral",
+    "muscles": [
+      "deltoide lateral"
+    ],
+    "secondary": [],
+    "instruction": "Eleve os dois braços lateralmente em amplitude confortável.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "deltoide lateral"
+  },
+  "Crucifixo inverso bilateral na polia": {
+    "equipment": "Polia dupla regulável",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "crucifixo-inverso",
+    "primaryMuscle": "deltoide posterior",
+    "muscles": [
+      "deltoide posterior"
+    ],
+    "secondary": [
+      "trapézio médio"
+    ],
+    "instruction": "Abra os braços com controle, mantendo a postura estável.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "deltoide posterior"
+  },
+  "Remada sentada na polia": {
+    "equipment": "Polia baixa e assento",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "remada-horizontal",
+    "primaryMuscle": "costas",
+    "muscles": [
+      "costas"
+    ],
+    "secondary": [
+      "bíceps",
+      "trapézio médio",
+      "antebraços",
+      "deltoide posterior"
+    ],
+    "instruction": "Puxe em direção ao tronco sem balançar a coluna.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "costas"
+  },
+  "Encolhimento bilateral na polia": {
+    "equipment": "Polia baixa",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "encolhimento",
+    "primaryMuscle": "trapézio superior",
+    "muscles": [
+      "trapézio superior"
+    ],
+    "secondary": [
+      "antebraços"
+    ],
+    "instruction": "Eleve e abaixe os ombros com controle.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "trapézio superior"
+  },
+  "Flexão de punhos com apoio": {
+    "equipment": "Banco e dois halteres",
+    "bilateral": true,
+    "equipmentKind": "freeweight",
+    "movementFamily": "flexao-punhos",
+    "primaryMuscle": "antebraços",
+    "muscles": [
+      "antebraços"
+    ],
+    "secondary": [],
+    "instruction": "Apoie os antebraços. Deixe este movimento de fora se houver dor.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "antebraços"
+  },
+  "Extensão de punhos com apoio": {
+    "equipment": "Banco e dois halteres",
+    "bilateral": true,
+    "equipmentKind": "freeweight",
+    "movementFamily": "extensao-punhos",
+    "primaryMuscle": "antebraços",
+    "muscles": [
+      "antebraços"
+    ],
+    "secondary": [],
+    "instruction": "Apoie os antebraços. Deixe este movimento de fora se houver dor.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "antebraços"
+  },
+  "Rosca martelo bilateral com corda": {
+    "equipment": "Polia baixa e corda",
+    "bilateral": true,
+    "equipmentKind": "cable",
+    "movementFamily": "rosca-martelo",
+    "primaryMuscle": "bíceps",
+    "muscles": [
+      "bíceps"
+    ],
+    "secondary": [
+      "braquial",
+      "antebraços"
+    ],
+    "instruction": "Flexione os cotovelos com as palmas voltadas uma para a outra. Pare se o punho incomodar.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "bíceps"
+  },
+  "Rosca inclinada bilateral": {
+    "equipment": "Banco ajustável e dois halteres",
+    "bilateral": true,
+    "equipmentKind": "freeweight",
+    "movementFamily": "rosca-inclinada",
+    "primaryMuscle": "bíceps",
+    "muscles": [
+      "bíceps"
+    ],
+    "secondary": [
+      "antebraços"
+    ],
+    "instruction": "Use o encosto do banco, perto de 30°, e mova os dois braços. Pare se o punho incomodar.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "bíceps"
+  },
+  "Rosca Scott bilateral": {
+    "equipment": "Máquina Scott, se disponível",
+    "bilateral": true,
+    "equipmentKind": "machine",
+    "movementFamily": "rosca-scott",
+    "primaryMuscle": "bíceps",
+    "muscles": [
+      "bíceps"
+    ],
+    "secondary": [
+      "antebraços"
+    ],
+    "instruction": "Apoie os braços no banco Scott. Se a máquina não estiver disponível, use a seta para escolher outra rosca tolerada.",
+    "target": "10–12",
+    "rest": 75,
+    "emphasis": "bíceps"
+  },
+  "Prancha inclinada de frente": {
+    "equipment": "Colchonete, cadeira ou apoio firme conforme exercício",
+    "bilateral": true,
+    "equipmentKind": "bodyweight",
+    "movementFamily": "prancha",
+    "primaryMuscle": "abdômen",
+    "muscles": [
+      "abdômen"
+    ],
+    "secondary": [],
+    "instruction": "Apoie as duas mãos em superfície firme e mantenha a respiração livre. Troque se incomodar a coluna ou o punho.",
+    "target": "15–20 s",
+    "rest": 75,
+    "emphasis": "abdômen"
+  },
+  "Contração abdominal deitada": {
+    "equipment": "Colchonete, cadeira ou apoio firme conforme exercício",
+    "bilateral": true,
+    "equipmentKind": "bodyweight",
+    "movementFamily": "contracao-abdominal",
+    "primaryMuscle": "abdômen",
+    "muscles": [
+      "abdômen"
+    ],
+    "secondary": [],
+    "instruction": "Deite com joelhos dobrados e pés apoiados. Contraia suavemente o abdômen e continue respirando.",
+    "target": "10–15 s",
+    "rest": 75,
+    "emphasis": "abdômen"
+  },
+  "Deslizamento de calcanhar deitado": {
+    "equipment": "Colchonete, cadeira ou apoio firme conforme exercício",
+    "bilateral": false,
+    "equipmentKind": "bodyweight",
+    "movementFamily": "deslizamento-calcanhar",
+    "primaryMuscle": "abdômen",
+    "muscles": [
+      "abdômen"
+    ],
+    "secondary": [],
+    "instruction": "Deitado, deslize um calcanhar de cada vez pelo chão sem girar o quadril.",
+    "target": "6–8 por lado",
+    "rest": 75,
+    "emphasis": "abdômen"
+  },
+  "Contração abdominal sentada": {
+    "equipment": "Colchonete, cadeira ou apoio firme conforme exercício",
+    "bilateral": true,
+    "equipmentKind": "bodyweight",
+    "movementFamily": "contracao-abdominal",
+    "primaryMuscle": "abdômen",
+    "muscles": [
+      "abdômen"
+    ],
+    "secondary": [],
+    "instruction": "Sente com encosto e pés no chão. Contraia suavemente o abdômen sem prender a respiração.",
+    "target": "10–15 s",
+    "rest": 75,
+    "emphasis": "abdômen"
+  },
+  "Marcha curta deitada": {
+    "equipment": "Colchonete, cadeira ou apoio firme conforme exercício",
+    "bilateral": false,
+    "equipmentKind": "bodyweight",
+    "movementFamily": "marcha-deitada",
+    "primaryMuscle": "abdômen",
+    "muscles": [
+      "abdômen"
+    ],
+    "secondary": [],
+    "instruction": "Deitado com joelhos dobrados, eleve um pé poucos centímetros. Até lá, use a contração com pés apoiados.",
+    "target": "6–8 por lado",
+    "rest": 75,
+    "emphasis": "abdômen"
   }
 };
-const alternatives={};
-const replacementMetadata=gymCatalog;
-function exerciseGroup(item){return item[1]}
-for(const plan of plans)for(const item of plan.items){
-    if(item[1]!=='Condicionamento')alternatives[item[0]]=Object.keys(gymCatalog).filter(name=>name!==item[0]&&gymCatalog[name].primaryMuscle===gymCatalog[item[0]].primaryMuscle&&gymCatalog[name].bilateral);
+function addReplacement(name, source, equipment, instruction, details={}) {
+    gymCatalog[name]={...gymCatalog[source],equipment,instruction,...details};
 }
+addReplacement('Desenvolvimento de ombros na máquina','Elevação lateral bilateral na polia','Máquina de desenvolvimento, se disponível','Ajuste o assento e apoie as costas. Empurre as alças para cima e volte devagar. Use somente se o ombro e o punho estiverem confortáveis.',{movementFamily:'desenvolvimento-maquina',primaryMuscle:'deltoide anterior',muscles:['deltoide anterior'],secondary:['deltoide lateral','tríceps'],emphasis:'deltoide anterior e tríceps',equipmentKind:'machine'});
+addReplacement('Cadeira abdutora','Cadeira adutora','Cadeira abdutora, se disponível','Apoie as costas. Encoste as pernas nas almofadas, abra os joelhos em amplitude confortável e volte devagar.',{movementFamily:'abducao-quadril',primaryMuscle:'glúteos laterais',muscles:['glúteos laterais'],emphasis:'glúteos laterais'});
+addReplacement('Rosca bíceps na polia com apoio','Rosca Scott bilateral','Banco Scott e polia baixa, se houver montagem adequada','Apoie os dois braços nas almofadas. Dobre os cotovelos e desça devagar. Use uma pegada que não incomode o punho.');
+addReplacement('Voador de peito na máquina','Crucifixo na polia na altura do peito','Peck Deck (voador)','Apoie as costas no encosto e feche os dois braços à frente do peito com controle. Use a posição de peito.',{movementFamily:'crucifixo-maquina',equipmentKind:'machine'});
+addReplacement('Puxada frontal com pegada neutra','Puxada frontal','Polia alta e puxador neutro','Use um puxador neutro e puxe à frente. Evite a pegada se incomodar o punho.');
+addReplacement('Pullover bilateral na polia com corda','Puxada com braços estendidos','Polia alta e corda','Com os cotovelos levemente dobrados, mova os braços até perto das coxas. Use amplitude confortável.');
+addReplacement('Flexora sentada bilateral','Mesa flexora deitada','Flexora sentada, se disponível','Ajuste os apoios e dobre os dois joelhos com controle.');
+addReplacement('Flexora deitada bilateral','Stiff na V-Squat','Mesa flexora deitada','Trabalha o posterior da coxa pela flexão do joelho, enquanto o stiff usa o quadril. Faça o movimento com controle.',{movementFamily:'flexao-joelho',secondary:[]});
+addReplacement('Adução isométrica sentada','Cadeira adutora','Banco e almofada firme','Sentado, pressione suavemente a almofada entre os joelhos. Respire normalmente.',{target:'10–15 s',equipmentKind:'bodyweight'});
+addReplacement('Panturrilha bilateral no leg press','Panturrilha em pé com apoio','Leg press com apoio seguro para os pés, se o aparelho permitir','Use apenas se a academia confirmar que a plataforma é adequada para o movimento. Mantenha o apoio estável.',{equipmentKind:'machine'});
+addReplacement('Elevação lateral sentada com dois halteres','Elevação lateral bilateral na polia','Banco e dois halteres','Sentado, eleve os braços lateralmente em amplitude confortável.',{equipmentKind:'freeweight'});
+addReplacement('Encolhimento com dois halteres','Encolhimento bilateral na polia','Dois halteres','Eleve e abaixe os ombros com controle. Evite se a pegada incomodar.',{equipmentKind:'freeweight'});
+addReplacement('Crucifixo inverso na máquina','Crucifixo inverso bilateral na polia','Máquina de crucifixo inverso, se disponível','Com o peito apoiado, abra os braços sem forçar a amplitude.',{equipmentKind:'machine'});
+addReplacement('Flexão isométrica de punhos com apoio','Flexão de punhos com apoio','Banco e apoio firme','Com os antebraços apoiados, pressione levemente para baixo sem dobrar os punhos. Deixe de fora se houver dor.',{target:'10–15 s',equipmentKind:'bodyweight'});
+addReplacement('Extensão isométrica de punhos com apoio','Extensão de punhos com apoio','Banco e apoio firme','Com os antebraços apoiados, faça leve pressão para cima contra um apoio firme sem dobrar os punhos. Deixe de fora se houver dor.',{target:'10–15 s',equipmentKind:'bodyweight'});
+addReplacement('Supino inclinado com dois halteres','Supino inclinado na máquina','Banco inclinado e dois halteres','Use encosto e mantenha o movimento controlado. Pare se o punho incomodar.',{equipmentKind:'freeweight'});
+addReplacement('Supino reto com dois halteres','Supino reto na máquina','Banco reto e dois halteres','Use o encosto e mova os braços em linha horizontal, com controle.',{equipmentKind:'freeweight'});
+for (const [line, hint] of [['de cima para baixo','Use puxadores altos.'],['na altura do peito','Mantenha os puxadores na altura do peito.'],['de baixo para cima','Use puxadores baixos.']]) {
+    addReplacement('Pressão bilateral na polia '+line,'Crucifixo na polia '+line,'Polia dupla regulável',hint+' Empurre os puxadores para a frente, estendendo os cotovelos com controle.',{movementFamily:'supino-polia-'+line,secondary:['tríceps','deltoide anterior']});
+}
+addReplacement('Rosca bilateral com dois halteres','Rosca na polia baixa','Dois halteres','Mantenha os braços ao lado do tronco. Evite a pegada se incomodar o punho.',{equipmentKind:'freeweight'});
+addReplacement('Rosca martelo com dois halteres','Rosca martelo bilateral com corda','Dois halteres','Mantenha as palmas voltadas uma para a outra. Evite a pegada se incomodar.',{equipmentKind:'freeweight'});
+addReplacement('Rosca Scott com dois halteres','Rosca Scott bilateral','Banco Scott e dois halteres','Apoie os braços no banco Scott, sem forçar o punho.',{equipmentKind:'freeweight'});
+addReplacement('Tríceps na polia com corda','Tríceps na polia','Polia alta e corda','Mantenha os cotovelos junto do tronco. Evite a pegada se incomodar.');
+addReplacement('Tríceps acima da cabeça com barra na polia','Tríceps acima da cabeça com corda','Polia e barra pela posição acima da cabeça','Use apenas se a posição e a pegada forem confortáveis.');
+addReplacement('Prancha de frente na parede','Prancha inclinada de frente','Parede firme','Apoie os antebraços de frente na parede, mantendo a respiração livre.');
+addReplacement('Remada alta na máquina com apoio','Remada máquina','Máquina de remada alta com apoio, se disponível','Apoie o peito, puxe as alças de cima em direção ao tronco e volte sem arredondar as costas. Se só houver a remada horizontal, use a alternativa.',{movementFamily:'remada-diagonal'});
+addReplacement('Rosca inversa bilateral na polia','Rosca na polia baixa','Polia baixa com barra curta','Segure de cima, com as palmas voltadas para baixo. Flexione os cotovelos mantendo os punhos firmes. Pare se a pegada irritar o punho.',{movementFamily:'rosca-inversa',primaryMuscle:'antebraços',muscles:['braquiorradial'],secondary:['bíceps','braquial'],emphasis:'braquiorradial e flexores do cotovelo'});
+addReplacement('Elevação frontal bilateral na polia','Elevação lateral bilateral na polia','Polia baixa e corda','Eleve as mãos à frente até uma altura confortável, mantendo cotovelos levemente dobrados. Desça lentamente.',{movementFamily:'elevacao-frontal',primaryMuscle:'deltoide anterior',muscles:['deltoide anterior'],emphasis:'parte da frente do ombro'});
+addReplacement('Abdução isométrica sentada','Cadeira abdutora','Banco firme','Sente com pés apoiados. Use as mãos pelo lado de fora das coxas para oferecer leve resistência enquanto tenta afastar os joelhos. Respire normalmente.',{equipmentKind:'bodyweight',target:'10–15 s'});
+addReplacement('Elevação lateral na máquina','Elevação lateral bilateral na polia','Máquina de elevação lateral, se disponível','Ajuste o assento. Apoie os braços nas almofadas e abra os dois lados até a altura confortável. Desça devagar.',{equipmentKind:'machine'});
+addReplacement('Encolhimento na máquina','Encolhimento bilateral na polia','Máquina de encolhimento, se disponível','Segure as alças com punho confortável. Eleve os ombros e volte devagar, sem girá-los.',{equipmentKind:'machine'});
+gymCatalog['Caminhada fora da esteira']={equipment:'Piso plano e livre',equipmentKind:'bodyweight',movementFamily:'caminhada',primaryMuscle:'condicionamento',muscles:['condicionamento'],secondary:[],instruction:'Caminhe em ritmo confortável por um percurso plano, seguindo a duração do aquecimento.',target:'5–10 min',emphasis:'aquecimento'};
+addReplacement('Rosca bilateral na polia alta','Rosca na polia baixa','Polia dupla regulável','Regule os cabos na altura confortável dos braços. Mantenha os cotovelos abertos, dobre os braços e volte devagar. Se o ombro incomodar, use uma rosca com apoio.',{movementFamily:'rosca-polia-alta',emphasis:'bíceps com braços abertos'});
+addReplacement('Tríceps coice bilateral na polia','Tríceps na polia','Polia dupla e dois puxadores','Use carga leve. Mantenha os cotovelos junto do corpo, apontando para trás. Estenda os antebraços e volte devagar, sem balançar o tronco. Troque se precisar curvar a coluna ou se sentir dor.',{movementFamily:'triceps-coice-polia',emphasis:'tríceps com braços atrás do tronco'});
+for (const name of ['Remada sentada na polia','Remada máquina','Remada alta na máquina com apoio','Puxada frontal','Puxada com braços estendidos','Rosca na polia baixa','Rosca Scott bilateral','Rosca bilateral na polia alta','Rosca martelo bilateral com corda']) {
+    const exercise=gymCatalog[name];
+    exercise.secondary=[...new Set([...exercise.secondary,'antebraços'])];
+}
+addReplacement('Remada baixa com corda','Remada sentada na polia','Polia baixa, corda e apoio para os pés','Segure uma ponta da corda em cada mão, com as palmas voltadas para dentro. Traga a corda em direção à cintura e volte devagar, mantendo o tronco firme.',{emphasis:'costas e trapézio médio'});
+addReplacement('Supino declinado na máquina','Supino reto na máquina','Máquina de supino declinado, se disponível','Ajuste o assento e apoie as costas. Empurre as duas alças na trajetória da máquina e volte com controle, em amplitude confortável.',{movementFamily:'supino-declinado',emphasis:'peitoral, com trajetória declinada'});
+const replacementGroups=[
+    ['Esteira ou caminhada','Caminhada fora da esteira'],
+    ['Desenvolvimento de ombros na máquina','Elevação frontal bilateral na polia'],
+    ['Remada alta na máquina com apoio','Remada máquina','Remada sentada na polia'],
+    ['Rosca bilateral na polia alta','Rosca Scott bilateral','Rosca bíceps na polia com apoio'],
+    ['Tríceps coice bilateral na polia','Tríceps na polia','Tríceps na polia com corda'],
+    ['Rosca inversa bilateral na polia','Rosca martelo bilateral com corda'],
+    ['Cadeira abdutora','Abdução isométrica sentada'],
+    ['Elevação lateral bilateral na polia','Elevação lateral na máquina'],
+    ['Encolhimento bilateral na polia','Encolhimento na máquina'],
+    ['Crucifixo na polia de baixo para cima','Pressão bilateral na polia de baixo para cima'],
+
+    ['Leg press 45°','Agachamento na V-Squat (de frente)','Cadeira extensora'],
+    ['Mesa flexora deitada','Flexora sentada bilateral'],
+    ['Stiff na V-Squat','Flexora deitada bilateral','Flexora sentada bilateral'],
+    ['Cadeira adutora','Adução isométrica sentada'],
+    ['Panturrilha em pé com apoio','Panturrilha bilateral no leg press'],
+    ['Supino inclinado na máquina','Supino inclinado com dois halteres','Crucifixo na polia de baixo para cima','Pressão bilateral na polia de baixo para cima'],
+    ['Supino reto na máquina','Supino declinado na máquina','Supino reto com dois halteres','Crucifixo na polia na altura do peito','Pressão bilateral na polia na altura do peito'],
+    ['Voador de peito na máquina','Crucifixo na polia de cima para baixo','Pressão bilateral na polia de cima para baixo'],
+    ['Remada sentada na polia','Remada máquina','Remada baixa com corda'],
+    ['Puxada frontal','Puxada frontal com pegada neutra'],
+    ['Puxada com braços estendidos','Pullover bilateral na polia com corda'],
+    ['Face pull na polia','Crucifixo inverso bilateral na polia','Crucifixo inverso na máquina'],
+    ['Elevação lateral bilateral na polia','Elevação lateral sentada com dois halteres'],
+    ['Encolhimento bilateral na polia','Encolhimento com dois halteres'],
+    ['Rosca na polia baixa','Rosca Scott bilateral','Rosca bíceps na polia com apoio'],
+    ['Rosca martelo bilateral com corda','Rosca martelo com dois halteres'],
+    ['Rosca inclinada bilateral','Rosca Scott bilateral','Rosca bíceps na polia com apoio'],
+    ['Tríceps na polia','Tríceps na polia com corda'],
+    ['Tríceps acima da cabeça com corda','Tríceps acima da cabeça com barra na polia','Tríceps na polia'],
+    ['Flexão de punhos com apoio','Flexão isométrica de punhos com apoio'],
+    ['Extensão de punhos com apoio','Extensão isométrica de punhos com apoio'],
+    ['Prancha inclinada de frente','Prancha de frente na parede','Contração abdominal deitada'],
+    ['Contração abdominal deitada','Contração abdominal sentada','Deslizamento de calcanhar deitado','Marcha curta deitada'],
+    ['Contração abdominal sentada','Abdominal na polia alta']
+];
+const alternatives=Object.fromEntries([...Object.keys(gymCatalog),'Esteira ou caminhada'].map(name=>[
+    name,[...new Set(replacementGroups.filter(group=>group.includes(name)).flat().filter(option=>option!==name&&gymCatalog[option]?.equipmentKind!=='freeweight'))]
+]));
+const replacementMetadata=gymCatalog;
+const unilateral='Leg press unilateral';
+gymCatalog[unilateral]={...gymCatalog['Leg press 45°'],equipment:'Leg press unilateral • andar de cima',target:'10–12 por perna',instruction:'Ajuste o encosto. Apoie um pé na plataforma e dobre o joelho em amplitude confortável, mantendo o quadril no encosto. Empurre a plataforma com controle. Repita com a outra perna.'};
+alternatives['Leg press 45°'].push(unilateral);
+const rotationTwo={
+ 'Leg press 45°':unilateral,
+ 'Remada sentada na polia':'Remada baixa com corda',
+ 'Mesa flexora deitada':'Flexora sentada bilateral',
+ 'Puxada frontal':'Puxada frontal com pegada neutra',
+ 'Deslizamento de calcanhar deitado':'Marcha curta deitada',
+ 'Rosca bilateral na polia alta':'Rosca bíceps na polia com apoio',
+ 'Contração abdominal sentada':'Contração abdominal deitada'
+};
+function workoutLabel(index){return workoutLetters[index]+db.rotation}
+function exerciseGroup(item){return item[1]}
 function slotKeyAt(planIndex,index){return 'academia-20261124-'+planIndex+'-'+plans[planIndex].items[index][6]}
 function movementKey(name){return gymCatalog[name]?.movementFamily||normalizedExerciseName(name)}
 function normalizedExerciseName(name) {return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim()}
@@ -627,43 +1438,170 @@ function selectedWeekExercises() {
     for(let d=0;d<plans.length;d++){
         const used=new Set(plans[d].items.filter(e=>e[1]!=='Condicionamento').map(e=>movementKey(e[0])));
         plans[d].items.forEach((item,i)=>{
-            const id=slotKeyAt(d,i),candidate=db.swaps[id];
-            const allowed=candidate&&alternatives[item[0]]?.includes(candidate)&&!used.has(movementKey(candidate));
-            const name=allowed?candidate:item[0];selected.set(id,name);used.add(movementKey(name));
+            const id=slotKeyAt(d,i),candidate=db.swaps[db.rotation+'-'+id];
+            const allowed=candidate&&(candidate===item[0]||alternatives[item[0]]?.includes(candidate))&&(movementKey(candidate)===movementKey(item[0])||!used.has(movementKey(candidate)));
+            const name=allowed?candidate:(db.rotation===2?rotationTwo[item[0]]:null)||item[0];selected.set(id,name);used.add(movementKey(name));
         });
     }
     return selected;
 }
 function availableReplacements(index){
     const item=plans[day].items[index],selected=selectedWeekExercises();
-    const used=new Set(plans[day].items.flatMap((e,i)=>i===index?[]:[movementKey(selected.get(slotKeyAt(day,i)))]));
-    return (alternatives[item[0]]||[]).filter(name=>!used.has(movementKey(name)));
+    const used=new Set(plans[day].items.flatMap((e,i)=>i===index?[]:[movementKey(e[0]),movementKey(selected.get(slotKeyAt(day,i)))]));
+    const options=[...new Set([item[0],...(alternatives[item[0]]||[])])].filter(name=>!used.has(movementKey(name)));
+    const elsewhere=new Set(plans.flatMap((plan,i)=>i===day?[]:plan.items.map((_,j)=>movementKey(selected.get(slotKeyAt(i,j))))));
+    return options.sort((a,b)=>Number(elsewhere.has(movementKey(a)))-Number(elsewhere.has(movementKey(b))));
 }
+const exerciseLabels={
+    'Pressão bilateral na polia na altura do peito':'Supino em pé na polia dupla',
+    'Puxada com braços estendidos':'Pulldown com braços estendidos',
+    'Remada máquina':'Remada na máquina com apoio',
+    'Rosca na polia baixa':'Rosca direta na polia baixa',
+    'Tríceps acima da cabeça com corda':'Tríceps francês na polia com corda',
+    'Crucifixo na polia de baixo para cima':'Crossover na polia baixa',
+    'Puxada frontal':'Puxada de frente'
+};
+function exerciseLabel(name){return exerciseLabels[name]||name;}
 function exerciseNameHTML(index){
     const item=plans[day].items[index],name=selectedExercise(index);
-    if(item[1]==='Condicionamento')return `<b>${index+1}. ${esc(name)}</b>`;
-    return `<button type="button" id="exercise-name-${index}" class="exercise-name" aria-haspopup="dialog" aria-label="Trocar exercício: ${esc(name)}" onclick="event.preventDefault();event.stopPropagation();openExercisePicker(${index})">${index+1}. ${esc(name)}<span aria-hidden="true">▾</span></button>`;
+    return `<button type="button" id="exercise-name-${index}" class="exercise-name" aria-haspopup="dialog" aria-label="Trocar exercício: ${esc(name)}" onclick="event.preventDefault();event.stopPropagation();openExercisePicker(${index})">${index+1}. ${esc(exerciseLabel(name))}<span aria-hidden="true">Substituir ▾</span></button>`;
 }
 let pickerIndex=-1;
 function openExercisePicker(index){
     pickerIndex=index;
     const item=plans[day].items[index],selected=selectedExercise(index);
-    const names=[...new Set([item[0],selected,...availableReplacements(index)])];
-    document.getElementById('picker-title').textContent='Trocar exercício';
-    document.getElementById('picker-group').textContent='Treino '+'ABCDE'[day]+' • '+item[1];
-    document.getElementById('picker-options').innerHTML=names.map(name=>`<button type="button" class="picker-option ${selected===name?'chosen':''}" ${selected===name?'aria-current="true"':''} data-choice="${esc(name)}"><strong>${esc(name)} ${selected===name?'✓':''}</strong><small>${esc(gymCatalog[name]?.equipment||'')}</small></button>`).join('');
+    const choices=availableReplacements(index);
+    const names=[...new Set([item[0],selected,...choices])];
+    document.getElementById('picker-title').textContent='Alternativas para '+exerciseLabel(item[0]);
+    document.getElementById('picker-group').textContent='Treino '+workoutLetters[day]+' • '+item[1];
+    document.getElementById('picker-options').innerHTML=names.map(name=>`<div class="picker-choice"><button type="button" class="picker-option ${selected===name?'chosen':''}" ${selected===name?'aria-current="true"':''} data-choice="${esc(name)}"><strong>${esc(exerciseLabel(name))} ${selected===name?'✓':''}</strong><small>${name===item[0]?'Exercício principal • ':''}${esc(gymCatalog[name]?.equipment||'')}</small><small>${esc(gymCatalog[name]?.emphasis||'')} • ${localDemos[name]?'Animação disponível':exerciseImages[name]?.length?'Foto disponível':exerciseVideos[name]?'Vídeo disponível':'Instrução em texto'}</small><small>${esc(selectedInstruction(item,name))}</small></button>${exerciseDemo(name,exerciseImages[name]||[])}</div>`).join('');
     document.querySelectorAll('#picker-options [data-choice]').forEach(button=>button.addEventListener('click',()=>{
-        const value=button.dataset.choice===item[0]?'':button.dataset.choice;
+        const value=button.dataset.choice;
         document.getElementById('exercisePicker').close();
         if(swapExercise(slotKey(index),value))document.getElementById('exercise-name-'+index)?.focus();
     }));
     document.getElementById('picker-empty').hidden=names.length>1;
     document.getElementById('exercisePicker').showModal();
 }
-function selectedInstruction(item,name){return gymCatalog[name]?.instruction||'Caminhe em ritmo confortável.'}
+const clearInstructions={
+    'Abdominal na polia alta':'Use esta opção se a flexão do tronco com carga for confortável. Com a corda próxima à cabeça, aproxime as costelas da pelve em amplitude curta e volte devagar.',
+    'Remada sentada na polia':'Sente com os pés no apoio e use o pegador triangular, com pegada neutra confortável. Puxe em direção ao abdômen mantendo o tronco firme e volte devagar.',
+
+    'Crucifixo na polia de cima para baixo':'Regule as duas polias acima dos ombros. Com os cotovelos levemente dobrados, feche os braços à frente e para baixo, como no vídeo. Reabra devagar sem forçar o ombro.',
+    'Crucifixo na polia na altura do peito':'Regule as polias na altura do peito. Feche os braços à frente sem mudar muito a dobra do cotovelo. Volte devagar até onde o ombro fica confortável.',
+    'Crucifixo na polia de baixo para cima':'Regule os puxadores abaixo da cintura. Traga as mãos para a frente e para cima em arco. Desça com controle sem inclinar as costas.',
+
+    'Pressão bilateral na polia na altura do peito':'Ajuste os puxadores na altura do peito. Segure um em cada mão e firme os pés. Comece com os cotovelos dobrados. Empurre os dois puxadores à frente e volte devagar. Pare se incomodar o ombro ou o punho.',
+    'Puxada com braços estendidos':'Regule a polia no alto. Segure a barra com as duas mãos e mantenha os cotovelos levemente dobrados. Traga a barra até perto das coxas e volte sem balançar o tronco.',
+    'Remada máquina':'Ajuste o assento e apoie o peito na almofada. Puxe as alças aproximando os cotovelos do tronco. Volte devagar mantendo o peito apoiado.',
+    'Tríceps acima da cabeça com corda':'Use a corda na polia. Deixe os cotovelos apontados para cima. Estenda os braços e volte devagar. Se a posição incomodar o ombro, deixe o exercício de fora.',
+
+    'Agachamento na V-Squat (de frente)':'Ajuste os apoios nos ombros e confira as travas antes de começar. Mantenha os pés apoiados. Dobre quadril e joelhos em amplitude confortável e volte empurrando a plataforma.',
+    'Stiff na V-Squat':'Use os apoios próprios da máquina. Mantenha os joelhos ligeiramente dobrados. Leve o quadril para trás e volte estendendo o quadril, com movimento controlado. Use amplitude confortável.',
+
+    'Leg press 45°':'Ajuste o encosto e sente com lombar e quadril apoiados. Apoie os dois pés na plataforma. Dobre os joelhos até onde mantém o quadril apoiado; empurre a plataforma sem travar os joelhos.',
+    'Cadeira extensora':'Ajuste o assento para alinhar os joelhos com o eixo da máquina. Posicione o rolo acima do tornozelo. Estenda os dois joelhos devagar e volte com controle.',
+    'Mesa flexora deitada':'Deite de barriga para baixo, alinhe os joelhos com o eixo e deixe o rolo perto dos calcanhares. Dobre os joelhos sem levantar o quadril e volte devagar.',
+    'Voador de peito na máquina':'Ajuste o assento para as alças ficarem à altura do peito. Apoie as costas. Feche os dois braços à frente com os cotovelos ligeiramente dobrados e reabra com controle.',
+    'Puxada frontal':'Ajuste o apoio sobre as coxas e sente com os pés firmes. Puxe a barra à frente em direção à parte alta do peito; deixe os braços subirem de novo devagar.',
+    'Rosca na polia baixa':'Use o puxador na polia de baixo. Deixe os cotovelos ao lado do corpo. Dobre os cotovelos, sem embalar o tronco, e desça devagar.',
+    'Rosca martelo bilateral com corda':'Ponha a corda na polia baixa. Segure uma ponta em cada mão, com as palmas voltadas uma para a outra. Dobre os cotovelos sem mover a parte de cima dos braços. Volte devagar.',
+    'Tríceps na polia':'Use a polia alta. Deixe os cotovelos junto das costelas. Empurre o puxador para baixo até estender os cotovelos, depois dobre-os devagar.',
+    'Deslizamento de calcanhar deitado':'Deite de barriga para cima com os dois pés apoiados. Deslize um calcanhar pelo chão e volte. Alterne os lados sem virar o quadril.'
+};
+const exerciseVideos={
+    'Pressão bilateral na polia na altura do peito':'https://www.youtube.com/watch?v=u74FbPhR8iE',
+    'Leg press 45°':'https://www.youtube.com/watch?v=HOrzi-iqc80',
+    'Puxada frontal':'https://www.youtube.com/watch?v=c5LkcjEeNlo&t=265s',
+    'Remada sentada na polia':'https://www.youtube.com/watch?v=c5LkcjEeNlo&t=430s',
+    'Supino reto na máquina':'https://www.youtube.com/shorts/rlsqcb_YueM',
+    'Tríceps na polia':'https://www.youtube.com/shorts/uxDEpUFUi8Q',
+    'Cadeira extensora':'https://www.youtube.com/shorts/6itzUh4wAXc',
+    'Cadeira adutora':'https://www.youtube.com/shorts/VHIQfD-HsnU',
+    'Remada máquina':'https://www.youtube.com/shorts/_11h9n0MJ3s',
+    'Agachamento na V-Squat (de frente)':'https://www.youtube.com/watch?v=j6bEZhsOyVc',
+    'Elevação lateral bilateral na polia':'https://www.youtube.com/watch?v=Yfr2GUUfkWA',
+    'Crucifixo inverso bilateral na polia':'https://www.youtube.com/watch?v=CJc17AED6as',
+    'Prancha inclinada de frente':'https://www.youtube.com/watch?v=1ytCAcaNz2Q',
+    'Deslizamento de calcanhar deitado':'https://www.youtube.com/watch?v=t2sYmCjr7Hs',
+    'Crucifixo na polia na altura do peito':'https://www.youtube.com/watch?v=54BRit2Vz4g',
+    'Marcha curta deitada':'https://www.youtube.com/watch?v=4Xx3Ibpn83A'
+};
+const localDemos = {};
+function showLocalDemo(name) {
+    const path='demos/'+localDemos[name];
+    const still=asset(path+'.jpg'),animation=asset(path+'.webp');
+    const dialog=document.getElementById('exercisePhotoViewer');
+    const image=document.getElementById('exercisePhotoLarge');
+    const toggle=document.getElementById('demoToggle');
+    let playing=true;
+    openExercisePhoto({querySelector:()=>({alt:exerciseLabel(name),src:animation})});
+    toggle.hidden=false;
+    toggle.textContent='Pausar demonstração';
+    toggle.onclick=()=>{
+        playing=!playing;
+        image.src=playing?animation:still;
+        toggle.textContent=playing?'Pausar demonstração':'Reproduzir demonstração';
+    };
+    dialog.addEventListener('close',()=>{image.removeAttribute('src');toggle.hidden=true;},{once:true});
+}
+function exerciseDemo(name, photos) {
+    const video=exerciseVideos[name];
+    return (localDemos[name]?'<button type="button" class="demo-action" data-exercise="'+esc(name)+'" onclick="showLocalDemo(this.dataset.exercise)">Ver animação</button>':photos.length>1?'<button type="button" class="demo-action" data-exercise="'+esc(name)+'" onclick="showExerciseSequence(this.dataset.exercise)">Ver movimento · duas posições</button>':'')
+        +(video?'<p><a class="demo-action" href="'+esc(video)+'">Ver no YouTube</a></p>':'');
+}
+let demoTimer;
+function showExerciseSequence(name) {
+    const photos=exerciseImages[name];
+    const dialog=document.getElementById('exercisePhotoViewer');
+    const image=document.getElementById('exercisePhotoLarge');
+    const toggle=document.getElementById('demoToggle');
+    let frame=0;
+    openExercisePhoto({querySelector:()=>({alt:name,src:asset('images/'+photos[frame])})});
+    const play=()=>setInterval(()=>{frame=(frame+1)%photos.length;image.src=asset('images/'+photos[frame]);},1000);
+    toggle.hidden=false;
+    toggle.textContent='Pausar sequência';
+    demoTimer=play();
+    toggle.onclick=()=>{
+        if(demoTimer){clearInterval(demoTimer);demoTimer=null;toggle.textContent='Retomar sequência';}
+        else{demoTimer=play();toggle.textContent='Pausar sequência';}
+    };
+    dialog.addEventListener('close',()=>{clearInterval(demoTimer);demoTimer=null;toggle.hidden=true;},{once:true});
+}
+function selectedInstruction(item,name){return clearInstructions[name]||gymCatalog[name]?.instruction||'Caminhe em ritmo leve e confortável antes da musculação. Faça uma série leve do primeiro exercício antes das três séries de trabalho.'}
+function exercisePhotoButton(path, caption, thumbnail=false) {
+    return `<button type="button" class="exercise-photo-button${thumbnail?' photo-thumb-button':''}" aria-haspopup="dialog" aria-label="Ampliar imagem: ${esc(caption)}" onclick="event.preventDefault();event.stopPropagation();openExercisePhoto(this)"><img ${thumbnail?'class="exercise-thumb" ':''}loading="lazy" src="${asset('images/'+esc(path))}" alt="${esc(caption)}"></button>`;
+}
 function exercisePictures(photos, name) {
-    const reference = '<p class="muted tiny">Imagem de referência do movimento; o modelo do aparelho pode variar.</p>';
-    return photos.length ? reference+`<div class="exercise-photos">${photos.map((path,i)=>`<figure><img loading="lazy" src="images/${path}" alt="${esc(name)}${photos.length>1?' — '+(i?'fim do movimento':'posição inicial'):''}">${photos.length>1?`<figcaption>${i?'Fim do movimento':'Posição inicial'}</figcaption>`:''}</figure>`).join('')}</div>` : '';
+    if (!photos.length && (exerciseVideos[name]||localDemos[name])) return '';
+    if (!photos.length) return '<p class="muted">Sem imagem específica deste exercício.</p>';
+    return '<p class="muted">Toque na imagem para ampliar. O modelo do aparelho pode variar.</p><div class="exercise-photos">'+photos.map((path,i)=>{
+        const phase=photos.length>1?(i?'Fim do movimento':'Posição inicial'):'';
+        return `<figure>${exercisePhotoButton(path,phase?name+' — '+phase:name)}${phase?`<figcaption>${phase}</figcaption>`:''}</figure>`;
+    }).join('')+'</div>';
+}
+let exercisePhotoZoom=1;
+function changeExercisePhotoZoom(step) {
+    exercisePhotoZoom=Math.min(3,Math.max(1,exercisePhotoZoom+step*.5));
+    const image=document.getElementById('exercisePhotoLarge');
+    image.style.inlineSize=exercisePhotoZoom*100+'%';
+    image.style.blockSize=exercisePhotoZoom*100+'%';
+    document.getElementById('exercisePhotoZoom').textContent=exercisePhotoZoom*100+'%';
+}
+function openExercisePhoto(button) {
+    const preview=button.querySelector('img');
+    const image=document.getElementById('exercisePhotoLarge');
+    const unavailable=document.getElementById('exercisePhotoUnavailable');
+    document.getElementById('exercisePhotoTitle').textContent=preview.alt;
+    image.alt=preview.alt;
+    image.hidden=false;
+    unavailable.hidden=true;
+    image.onerror=()=>{image.hidden=true;unavailable.hidden=false;};
+    image.src=preview.src;
+    exercisePhotoZoom=1;
+    changeExercisePhotoZoom(0);
+    document.getElementById('exercisePhotoViewer').showModal();
+    document.getElementById('exercisePhotoScroll').scrollTo(0,0);
 }
 function cycleWeeksElapsed(){
     return Math.max(0, Math.floor((Date.parse(today())-Date.parse(db.start))/604800000));
@@ -674,47 +1612,14 @@ function renewalHTML(){
 }
 function slotKey(i){return slotKeyAt(day,i)}
 function selectedExercise(i){return selectedWeekExercises().get(slotKey(i)) || plans[day].items[i][0]}
-function entryKey(i){return [db.cycle,weekNo(),'academia20261124',day,plans[day].items[i][6],encodeURIComponent(selectedExercise(i))].join(':')}
-function migrateGymRecords(){
-    if(db.gymLayoutVersion==='20261124')return;
-    for(let d=0;d<plans.length;d++)plans[d].items.forEach(item=>{
-        const oldIndex=legacyLayout[d].items.findIndex(e=>e[0]===item[0]);
-        if(oldIndex<0)return;
-        const oldItem=legacyLayout[d].items[oldIndex],oldSlot=d+'-'+oldIndex+(oldItem[6]?'-'+oldItem[6]:'');
-        const candidate=db.swaps[oldSlot];
-        if(candidate&&alternatives[item[0]]?.includes(candidate))db.swaps[slotKeyAt(d,plans[d].items.indexOf(item))]=candidate;
-        for(const collection of [db.entries,db.completed])for(const [key,value] of Object.entries(collection)){
-            const parts=key.split(':');
-            if(parts[2]!==String(d)||parts[3]!==String(oldIndex))continue;
-            let name=item[0];
-            if(parts.length>4&&parts[4]!==oldItem[6]){
-                try{name=decodeURIComponent(parts.slice(4).join(':'))}catch{continue}
-            }
-            if(name!==item[0]&&!alternatives[item[0]]?.includes(name))continue;
-            const destination=[parts[0],parts[1],'academia20261124',d,item[6],encodeURIComponent(name)].join(':');
-            if(!Object.hasOwn(collection,destination))collection[destination]=Array.isArray(value)?[...value]:{...value};
-        }
-    });
-    db.gymLayoutVersion='20261124';save();
-}
+function entryKey(i){return [db.cycle,db.round,'academia20261124',day,plans[day].items[i][6],encodeURIComponent(selectedExercise(i))].join(':')}
 function repetitionDays(name){
     const family=movementKey(name),selected=selectedWeekExercises();
-    return plans.flatMap((plan,d)=>plan.items.some((item,i)=>item[1]!=='Condicionamento'&&movementKey(selected.get(slotKeyAt(d,i)))===family)?['Seg','Ter','Qua','Qui','Sex'][d]:[]);
+    return plans.flatMap((plan,d)=>plan.items.some((item,i)=>item[1]!=='Condicionamento'&&movementKey(selected.get(slotKeyAt(d,i)))===family)?workoutLetters[d]:[]);
 }
 function repetitionHTML(name){
     const days=repetitionDays(name);
-    return days.length>1?`<small class="exercise-meta">Mesmo movimento na semana: ${days.join(', ')}</small>`:'';
-}
-function muscleExposure(d){
- const selected=selectedWeekExercises(),primary=new Map(),secondary=new Map();
- plans[d].items.forEach((item,i)=>{const e=gymCatalog[selected.get(slotKeyAt(d,i))];if(!e)return;for(const m of e.muscles)primary.set(m,(primary.get(m)||0)+item[2]);for(const m of e.secondary)secondary.set(m,(secondary.get(m)||0)+item[2]);});
- return {primary,secondary};
-}
-function emphasisReviewHTML(){
- const current=muscleExposure(day),previous=day?muscleExposure(day-1):null;
- const overlap=previous?[...new Set([...current.primary.keys(),...current.secondary.keys()])].filter(m=>previous.primary.has(m)||previous.secondary.has(m)):[];
- const regions=[...new Set(plans.flatMap((p,d)=>[...muscleExposure(d).primary.keys(),...muscleExposure(d).secondary.keys()]))];
- return `<details class="card"><summary>Ênfase e equilíbrio da semana</summary><p>${esc(plans[day].focus)}</p><p class="tiny">Ênfase diferente não isola uma região nem garante recuperação. O supino também envolve tríceps e ombro anterior; as puxadas podem envolver bíceps.</p>${overlap.length?`<p class="tiny"><b>Também solicitados no dia anterior:</b> ${esc(overlap.join(', '))}. Ajuste esforço e volume com o profissional.</p>`:'<p class="tiny">Segunda-feira: o aplicativo não presume como foi sua atividade no fim de semana.</p>'}<div style="overflow-x:auto"><table class="tiny"><caption>Séries por músculo — D: principal; A: auxiliar</caption><thead><tr><th>Músculo</th>${['Seg','Ter','Qua','Qui','Sex'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${regions.map(m=>`<tr><th scope="row">${esc(m)}</th>${plans.map((p,d)=>{const e=muscleExposure(d);return `<td>${e.primary.get(m)||0} D / ${e.secondary.get(m)||0} A</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="tiny muted">Séries auxiliares não equivalem a séries diretas e não devem ser somadas como doses iguais. Um composto pode aparecer em mais de uma linha.</p><p class="tiny">Deltoide lateral: sem aparelho bilateral específico confirmado para esta região. Não foi inventado um equipamento nem incluído exercício unilateral para preencher essa lacuna. Panturrilhas permanecem fora por sua restrição. A distribuição completa requer revisão presencial.</p></details>`;
+    return days.length>1?`<small class="exercise-meta">Mesmo movimento na sequência: ${days.join(', ')}</small>`:'';
 }
 function musclesHTML(name){
     const e=gymCatalog[name];
@@ -722,12 +1627,8 @@ function musclesHTML(name){
     return `<p class="tiny"><b>Ênfase:</b> ${esc(e.emphasis)}. <b>Principais:</b> ${esc(e.muscles.join(', '))}.${e.secondary.length?' <b>Também participam:</b> '+esc(e.secondary.join(', '))+'.':''}</p>`;
 }
 function workoutBlocksHTML(plan){
-    let previous='';
-    return plan.items.map((item,index)=>{
-        const group=item[1];
-        const heading=group!==previous?`<h3 class="workout-group-heading">${group==='Condicionamento'?'Cardio diário':esc(group)}</h3>`:'';
-        previous=group;return heading+exercise(item,index);
-    }).join('');
+    return plan.items.map((item,index)=>exercise(item,index)).join('');
+
 }
 function completedSetCount(i){return (db.completed[entryKey(i)]||[]).filter(Boolean).length}
 function getProgress(){
@@ -741,10 +1642,10 @@ function getProgress(){
 }
 function markSet(i,s,checked){let k=entryKey(i),arr=db.completed[k]||[];arr[s]=checked;db.completed[k]=arr;save();let el=document.getElementById('sc'+i);if(el)el.textContent=completedSetCount(i)+'/'+plans[day].items[i][2]+' séries marcadas';let p=getProgress(),out=document.getElementById('setsProgress');if(out)out.textContent=p.done+'/'+p.t+' séries marcadas';let b=document.getElementById('progressBar');if(b)b.style.width=(p.t?100*p.done/p.t:0)+'%'}
 function setEntry(i,which,value){let k=entryKey(i);db.entries[k]=Object.assign({},db.entries[k]||{},{[which]:value});save()}
-function render(){document.getElementById('tabs').innerHTML=[['treino','Treino'],['diario','Diário'],['cardio','Cardio'],['historico','Evolução']].map(([k,v])=>`<button class="${tab===k?'active':''}" onclick="tab='${k}';render()">${v}</button>`).join('');let a=document.getElementById('app');if(tab==='treino'){let p=plans[day],progress=getProgress();a.innerHTML=`<section class="card"><b>Calendário semanal</b><p class="muted tiny">Ciclo ${db.cycle} • Semana ${weekNo()}/8</p><div class="days">${['Seg A','Ter B','Qua C','Qui D','Sex E'].map((x,i)=>`<button class="${i===day?'active':''}" onclick="day=${i};render()"><strong>${x.slice(-1)}</strong><span>${x.slice(0,3)}</span></button>`).join('')}</div></section>${renewalHTML()}<section class="card overview"><h2>Treino ${p.title}</h2><small>Objetivo: emagrecimento e definição</small><p class="tiny muted">Prioridade: aparelhos e execução bilateral. Ênfases alternadas ao longo da semana, com músculos principais e auxiliares identificados. Repetições semanais são indicadas sem mudar o nome do movimento.</p><div class="progress"><span id="progressBar" style="width:${progress.t?100*progress.done/progress.t:0}%"></span></div><small id="setsProgress">${progress.done}/${progress.t} séries marcadas</small></section><p class="muted tiny">Coluna e joelho: valide seleção, carga e amplitude com seu médico/fisioterapeuta e instrutor. Máquina não dispensa esse ajuste. Não faça movimentos com dor. Carga sem esforço máximo. Interrompa se houver tontura, tremores, suor frio, dor intensa ou formigamento. Se usa medicamentos para diabetes, acompanhe a glicemia conforme orientação profissional.</p>${emphasisReviewHTML()}${workoutBlocksHTML(p)}<button class="primary" style="width:100%" onclick="finish()">Concluir treino e salvar</button><details class="card"><summary>Créditos das imagens</summary><p class="tiny">Fotos de exercícios: Free Exercise DB (domínio público, Unlicense). </p></details>`;}
+function render(){document.getElementById('tabs').innerHTML=[['treino','Treino'],['diario','Diário'],['cardio','Cardio'],['historico','Evolução']].map(([k,v])=>`<button class="${tab===k?'active':''}" onclick="tab='${k}';render();window.scrollTo(0,0)">${v}</button>`).join('');let a=document.getElementById('app');if(tab==='treino'){let p=plans[day],progress=getProgress();a.innerHTML=`<section class="card"><b>Sequência A–E</b><p class="muted tiny">Ciclo ${db.cycle} • Semana ${weekNo()}/8</p><div class="days">${[...workoutLetters].map((x,i)=>`<button class="${i===day?'active':''}" onclick="day=${i};expandedExercises.clear();render()"><strong>${x}</strong></button>`).join('')}</div></section>${renewalHTML()}<section class="card overview"><h2>Treino ${workoutLabel(day)}</h2><small id="setsProgress">${progress.done}/${progress.t} séries marcadas</small><div class="progress"><span id="progressBar" style="width:${progress.t?100*progress.done/progress.t:0}%"></span></div></section>${workoutBlocksHTML(p)}<button class="primary" style="width:100%" onclick="finish()">Concluir treino e salvar</button><details class="card"><summary>Créditos das imagens</summary><p class="tiny">Fotos: Free Exercise DB. </p></details>`;}
 else if(tab==='diario')a.innerHTML=`<h2>Diário de treino e recuperação</h2><section class="card"><label>Treino</label><select id="dw">${plans.map((_,i)=>`<option value="${i}">${'ABCDE'[i]}</option>`)}</select><label>Como me senti?</label><textarea id="note" placeholder="Ex.: dor nas coxas, cansaço maior, formigamento..."></textarea><label>Região dolorida</label><input id="region" placeholder="Ex.: coxas"><label>Dor (0 a 10)</label><input type="number" min="0" max="10" id="pain" value="0"><label>Cansaço (0 a 10)</label><input type="number" min="0" max="10" id="fatigue" value="0"><label><input type="checkbox" id="tingle" style="width:auto"> Formigamento</label><button class="primary" onclick="addDiary()">Salvar anotação</button></section>${db.diary.map(x=>`<div class="card"><b>${x.date} • Treino ${x.workout}</b><p>${esc(x.note)}</p><small>Região: ${esc(x.region)} • Dor ${x.pain}/10 • Cansaço ${x.fatigue}/10 ${x.tingle?'• Formigamento':''}</small></div>`).join('')}`;
 else if(tab==='cardio')a.innerHTML=`<h2>Caminhada e corrida</h2><section class="card"><label>Atividade</label><select id="activity"><option>Caminhada</option><option>Esteira</option><option>Corrida</option><option>Bicicleta</option><option>Elíptico</option></select><div id="clock">${fmt(seconds)}</div><div class="row"><button onclick="startClock('Cardio')">Iniciar / Retomar</button><button onclick="pauseClock()">Pausar</button><button onclick="resetClock()">Zerar</button></div><label>Distância (km, preenchimento manual)</label><input id="distance" type="number" min="0" step="0.01" placeholder="Ex.: 2.5"><button class="primary" onclick="addCardio()">Salvar atividade</button><small>Distância automática por GPS não está disponível nesta versão.</small></section>${db.cardio.map(x=>`<div class="card">${x.date} • ${esc(x.kind)} • ${x.time} • ${x.km} km</div>`).join('')}`;
-else a.innerHTML=`<h2>Evolução e histórico</h2>${renewalHTML()}<section class="card"><b>Ciclo ${db.cycle}</b><p>Início: ${db.start}</p><p>${db.logs.filter(x=>x.cycle===db.cycle).length} treinos concluídos neste ciclo.</p><button onclick="newCycle()">Encerrar ciclo e iniciar semana 1</button><small>O reinício não apaga os resultados anteriores. Confirme apenas depois de completar as oito semanas.</small></section>${progressionHTML()}${db.logs.map(x=>`<div class="card"><b>${x.date} • Ciclo ${x.cycle} • Semana ${x.week||"-"} • Treino ${x.workout}</b><p>${x.done??"-"}/${x.total??"-"} séries concluídas</p><p>${x.items.map(y=>`${esc(y.name)}: ${y.sets} séries, ${y.reps} reps, ${y.kg} kg`).join('<br>')}</p></div>`).join('')}`;
+else a.innerHTML=`<h2>Evolução e histórico</h2>${renewalHTML()}<section class="card"><b>Ciclo ${db.cycle}</b><p>Início: ${db.start}</p><p>${db.logs.filter(x=>x.cycle===db.cycle).length} treinos concluídos neste ciclo.</p><button onclick="newCycle()">Encerrar ciclo e iniciar semana 1</button><small>O reinício não apaga os resultados anteriores. Confirme apenas depois de completar as oito semanas.</small></section>${progressionHTML()}${db.logs.map(x=>`<div class="card"><b>${x.date} • Ciclo ${x.cycle} • Semana ${x.week||"-"} • Treino ${x.workout}${x.rotation||''}</b><p>${x.done??"-"}/${x.total??"-"} séries concluídas</p><p>${x.items.map(y=>`${esc(y.name)}: ${esc(y.completed??y.sets??"—")} séries concluídas · ${y.duration!=null?esc(y.duration)+" "+esc(y.durationUnit):y.reps!=null?esc(y.reps)+" reps":"repetições sem registro"} · ${y.kg!=null?esc(y.kg)+" kg":"carga sem registro"}`).join('<br>')}</p></div>`).join('')}`;
 }
 function exerciseTarget(item,name) {
     if (name===item[0]) return item[3];
@@ -756,11 +1657,8 @@ function exerciseTarget(item,name) {
     return item[3];
 }
 function exercise(e,i){let id=slotKey(i), name=selectedExercise(i),target=exerciseTarget(e,name),k=entryKey(i),values=db.entries[k]||{},checked=db.completed[k]||[],photos=exerciseImages[name]||[],clockId=k.replaceAll(':','-');
-    return `<details class="card exercise-card" ${expandedExercises.has(id)?'open':''} ontoggle="this.open?expandedExercises.add('${id}'):expandedExercises.delete('${id}')"><summary>
-    ${photos.length?`<img class="exercise-thumb" loading="lazy" src="images/${photos[0]}" alt="">`:'<span class="exercise-thumb no-thumb">Sem foto<br>específica</span>'}
-    <span><span class="exercise-group">${esc(gymCatalog[name]?.muscles.join(' • ')||e[1])}</span>${exerciseNameHTML(i)}${repetitionHTML(name)}${e[7]?'<small class="exercise-meta">Opcional</small>':''}<small class="exercise-meta">${e[2]} séries × ${target} · ${e[4]} s de descanso</small><small id="sc${i}" class="exercise-meta">${completedSetCount(i)}/${e[2]} séries marcadas</small><small class="exercise-meta">Ver séries e cronômetros ⌄</small></span>
-    </summary><div class="exercise-clocks">${exerciseClockHTML(clockId,'execution',executionDuration(target))}${exerciseClockHTML(clockId,'rest',e[4])}</div>
-    ${exercisePictures(photos,name)}${musclesHTML(name)}<p class="tiny muted">${esc(gymCatalog[name]?.equipment||'Esteira')}</p><p class="tiny">${esc(selectedInstruction(e,name))}</p><p><button type="button" class="exercise-history" onclick="showExerciseProgress(${i})">Ver evolução</button></p><div class="sets">${Array.from({length:e[2]},(_,s)=>`<label><input type="checkbox" ${checked[s]?'checked':''} onchange="markSet(${i},${s},this.checked)">Série ${s+1}</label>`).join('')}</div><div class="row"><label>Séries<input id="s${i}" type="number" min="0" value="${esc(values.sets??e[2])}" oninput="setEntry(${i},'sets',this.value)"></label><label>${/ (?:s|min)$/.test(target)?'Tempo':'Reps'}<input id="r${i}" type="number" min="0" value="${esc(values.reps??parseInt(target)??10)}" oninput="setEntry(${i},'reps',this.value)"></label><label>Kg<input id="k${i}" type="number" min="0" step="0.5" value="${esc(values.kg??'')}" oninput="setEntry(${i},'kg',this.value)"></label></div></details>`}
+    return `<details class="card exercise-card" ${expandedExercises.has(id)?'open':''} ontoggle="if(this.open){openExerciseCard(this);expandedExercises.add('${id}')}else expandedExercises.delete('${id}')"><summary><b>${esc(exerciseLabels[name]||name)}</b></summary><p>${exerciseNameHTML(i)}</p><div class="exercise-clocks">${exerciseClockHTML(clockId,'execution',executionDuration(target))}${exerciseClockHTML(clockId,'rest',e[4])}</div>
+    <div class="exercise-media">${exerciseDemo(name,photos)}${exercisePictures(photos,name)}</div>${musclesHTML(name)}<p class="tiny muted">${esc(gymCatalog[name]?.equipment||'Esteira')}</p><p class="exercise-instruction"><b>Como fazer</b><br>${esc(name===unilateral?gymCatalog[name].instruction:selectedInstruction(e,name))}</p><p><button type="button" class="exercise-history" onclick="showExerciseProgress(${i})">Ver evolução</button></p><div class="sets">${Array.from({length:e[2]},(_,s)=>`<label><input type="checkbox" ${checked[s]?'checked':''} onchange="markSet(${i},${s},this.checked)">Série ${s+1}</label>`).join('')}</div><div class="row"><label>${/ (?:s|min)$/.test(target)?'Tempo':'Reps'}<input id="r${i}" type="number" min="0" placeholder="${esc(target)}" value="${esc(values.reps??'')}" oninput="setEntry(${i},'reps',this.value)"></label><label>Kg<input id="k${i}" type="number" min="0" step="0.5" value="${esc(values.kg??'')}" oninput="setEntry(${i},'kg',this.value)"></label></div></details>`}
 function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function updateClock(){const clock=document.getElementById('clock');if(clock)clock.textContent=fmt(seconds)}
 function startClock(){if(running)return;running=true;lastTick=Date.now();timer=setInterval(()=>{const elapsed=Math.floor((Date.now()-lastTick)/1000);if(elapsed>0){seconds+=elapsed;lastTick+=elapsed*1000;updateClock()}},250)}
@@ -773,14 +1671,46 @@ function swapExercise(id,value){
         alert('Este exercício já está no treino ou não é uma alternativa deste grupo. Escolha outra opção.');
         render();return false;
     }
-    if((value||plans[day].items[index][0])===selectedExercise(index))return true;
+    if(value===selectedExercise(index))return true;
     const clockPrefix=entryKey(index).replaceAll(':','-');
     for(const mode of ['execution','rest']) {
         const clock=exerciseClocks.get(clockPrefix+'-'+mode);
         if(clock?.until){clock.remaining=Math.max(0,clock.until-Date.now());clock.until=null;}
     }
-    if(value)db.swaps[id]=value;else delete db.swaps[id];
+    if(value)db.swaps[db.rotation+'-'+id]=value;else delete db.swaps[db.rotation+'-'+id];
     save();render();return true;
-}function finish(){let p=plans[day],progress=getProgress();if(!p.items.some((_,index)=>completedSetCount(index)>0)&&!confirm('Nenhuma série foi marcada como concluída. Deseja salvar mesmo assim?'))return;db.logs.unshift({date:new Date().toLocaleString('pt-BR'),loggedAt:Date.now(),cycle:db.cycle,week:weekNo(),workout:'ABCDE'[day],done:progress.done,total:progress.t,items:p.items.map((e,i)=>{let v=db.entries[entryKey(i)]||{};return {name:selectedExercise(i),sets:v.sets??e[2],reps:v.reps??exerciseTarget(e,selectedExercise(i)),kg:v.kg===''?null:(v.kg??null),completed:completedSetCount(i)}}).filter((item,index)=>!p.items[index][7]||item.completed>0)});save();alert('Treino salvo no aparelho.');tab='historico';render()}
-function addDiary(){db.diary.unshift({date:new Date().toLocaleString('pt-BR'),workout:'ABCDE'[+document.getElementById('dw').value],note:document.getElementById('note').value,region:document.getElementById('region').value,pain:document.getElementById('pain').value,fatigue:document.getElementById('fatigue').value,tingle:document.getElementById('tingle').checked});save();render()}function addCardio(){db.cardio.unshift({date:new Date().toLocaleString('pt-BR'),kind:document.getElementById('activity').value,time:fmt(seconds),km:document.getElementById('distance').value||0});save();pauseClock();seconds=0;render()}function newCycle(){if(cycleWeeksElapsed()<8&&!confirm('Ainda não se passaram 8 semanas. Deseja mesmo iniciar um novo ciclo mantendo todos os registros?'))return;if(!confirm('Iniciar novo ciclo? Os resultados anteriores serão preservados.'))return;db.cycle++;db.start=today();save();render()}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}migrateGymRecords();render();
+}function finish() {
+    const plan=plans[day], progress=getProgress();
+    if (!plan.items.some((_,index)=>completedSetCount(index)>0) &&
+        !confirm('Nenhuma série foi marcada como concluída. Deseja salvar mesmo assim?')) return;
+    const items=plan.items.flatMap((exercise,index)=>{
+        const values=db.entries[entryKey(index)]||{};
+        const completed=completedSetCount(index);
+        if(exercise[7]&&!completed) return [];
+        const target=exerciseTarget(exercise,selectedExercise(index));
+        const timed=/ (?:s|min)$/.test(target);
+        return [{
+            name:selectedExercise(index), sets:values.sets??exercise[2], completed,
+            reps:timed?null:finiteValue(values.reps),
+            duration:timed?finiteValue(values.reps):null,
+            durationUnit:timed?target.split(' ').at(-1):null,
+            kg:finiteValue(values.kg)
+        }];
+    });
+    db.logs.unshift({date:new Date().toLocaleString('pt-BR'),loggedAt:Date.now(),cycle:db.cycle,week:weekNo(),workout:'ABCDE'[day],rotation:db.rotation,done:progress.done,total:progress.t,items});
+    if(progress.done>0)advanceRotation(day);
+    expandedExercises.clear();
+    save();
+    const recorded=items.find(item=>item.completed>0&&(item.kg!==null||item.reps!==null));
+    if (recorded) {
+        progressExercise=recorded.name;
+        progressMetric=recorded.kg!==null?'kg':'reps';
+    }
+    day=nextWorkoutIndex();
+    tab='treino';
+    render();
+    window.scrollTo(0,0);
+}
+
+function addDiary(){db.diary.unshift({date:new Date().toLocaleString('pt-BR'),workout:'ABCDE'[+document.getElementById('dw').value],note:document.getElementById('note').value,region:document.getElementById('region').value,pain:document.getElementById('pain').value,fatigue:document.getElementById('fatigue').value,tingle:document.getElementById('tingle').checked});save();render()}function addCardio(){db.cardio.unshift({date:new Date().toLocaleString('pt-BR'),kind:document.getElementById('activity').value,time:fmt(seconds),km:document.getElementById('distance').value||0});save();pauseClock();seconds=0;render()}function newCycle(){if(cycleWeeksElapsed()<8&&!confirm('Ainda não se passaram 8 semanas. Deseja mesmo iniciar um novo ciclo mantendo todos os registros?'))return;if(!confirm('Iniciar novo ciclo? Os resultados anteriores serão preservados.'))return;db.cycle++;db.start=today();save();render()}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}render();
 </script></body></html>
